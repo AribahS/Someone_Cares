@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CloudRain,
@@ -17,7 +17,6 @@ import {
   X,
   Archive,
   BookOpen,
-  Trash2,
 } from 'lucide-react';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
 import { FEELINGS } from '../data/letters';
@@ -29,6 +28,8 @@ import {
   getGratitudePebbles,
   getKeptPebbles,
   getPebbleCount,
+  getEarnedPebbleCount,
+  deleteKeptPebble,
   hasGoodMemoryToday,
   MAX_GOOD_MEMORY_CHARS,
 } from '../utils/pebbleJar';
@@ -36,8 +37,7 @@ import { getNextSelfNoteForToday, markSelfNoteShown } from '../utils/selfNotes';
 import AppShell from '../components/AppShell';
 import CompanionFigure from '../components/CompanionFigure';
 import PebbleArt from '../components/PebbleArt';
-import { useOutfits } from '../context/OutfitContext';
-import { getNames } from '../utils/personNames';
+import InlineDelete from '../components/InlineDelete';
 
 const FEELING_ICONS = [CloudRain, Moon, Wind, Moon, Flame, Heart, Sun, Waves];
 const SELF_NOTE_TRIGGERS = new Set(['sad', 'overwhelmed', 'lonely', 'anxious']);
@@ -69,11 +69,9 @@ function Stone({ feeling, index, onChoose, selected }) {
 
 export default function HomeScreen() {
   const { companion } = useCompanion();
-  const { outfit } = useOutfits();
-  const names = getNames();
   const active = companion || COMPANIONS.sunshine;
 
-  // Feeling stays strictly in React memory — NEVER stored anywhere
+  // Feeling stays strictly in React memory â€” NEVER stored anywhere
   const [feeling, setFeeling] = useState(null);
   const [hug, setHug] = useState(false);
   const [showJar, setShowJar] = useState(false);
@@ -81,6 +79,8 @@ export default function HomeScreen() {
   const [goodText, setGoodText] = useState('');
   const [goodStatus, setGoodStatus] = useState('');
   const [jarTick, setJarTick] = useState(0);
+  const jarDialogRef = useRef(null);
+  const jarTriggerRef = useRef(null);
 
   // Past-self note prompt (in-memory trigger only)
   const [pendingSelfNote, setPendingSelfNote] = useState(null);
@@ -111,6 +111,10 @@ export default function HomeScreen() {
   const handleDismissPastSelf = () => {
     setPendingSelfNote(null);
   };
+  const closeJar = () => {
+    setShowJar(false);
+    requestAnimationFrame(() => jarTriggerRef.current?.focus());
+  };
 
   const handleSaveGoodMoment = (e) => {
     e.preventDefault();
@@ -131,6 +135,29 @@ export default function HomeScreen() {
   const gratitudePebbles = showJar ? getGratitudePebbles() : [];
   const goodMemories = showJar ? getGoodMemories() : [];
   const alreadyMarkedToday = hasGoodMemoryToday();
+  const earnedCount = getEarnedPebbleCount();
+  const pebbleBreakdown = [
+    earnedCount ? `${earnedCount} earned by reading and breathing` : '',
+    gratitudePebbles.length ? `${gratitudePebbles.length} gratitude ${gratitudePebbles.length === 1 ? 'note' : 'notes'}` : '',
+    goodMemories.length ? `${goodMemories.length} good ${goodMemories.length === 1 ? 'moment' : 'moments'}` : '',
+    keptPebbles.length ? `${keptPebbles.length} ${keptPebbles.length === 1 ? 'gift' : 'gifts'}` : '',
+  ].filter(Boolean);
+
+  useEffect(() => {
+    if (!showJar) return undefined;
+    const dialog = jarDialogRef.current;
+    dialog?.querySelector('button')?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') { setShowJar(false); requestAnimationFrame(() => jarTriggerRef.current?.focus()); return; }
+      if (event.key !== 'Tab' || !dialog) return;
+      const items = [...dialog.querySelectorAll('button:not([disabled]),a[href],input,textarea,select,[tabindex="0"]')];
+      if (!items.length) return;
+      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1).focus(); }
+      else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [showJar]);
 
   return (
     <AppShell>
@@ -144,6 +171,7 @@ export default function HomeScreen() {
             <button
               type="button"
               className="pebble-jar"
+              ref={jarTriggerRef}
               onClick={() => setShowJar(true)}
               aria-label={`Open My pebbles (${totalPebbles})`}
             >
@@ -175,13 +203,9 @@ export default function HomeScreen() {
           <div className="speech" aria-live="polite">
             {hug
               ? 'Hug received.'
-              : outfit.todayIsTheirBirthday
-                ? `Happy birthday, ${names?.other || 'you'}!`
-                : outfit.todayIsMyBirthday
-                  ? 'Today is a day to celebrate you.'
-                  : reaction
-                    ? reaction[0]
-                    : 'How are you feeling?'}
+              : reaction
+                ? reaction[0]
+                : 'How are you feeling?'}
           </div>
           <div className="room-rug" aria-hidden="true" />
           <button
@@ -235,33 +259,35 @@ export default function HomeScreen() {
           )}
 
           {feeling && (
-            <Link className="btn-primary read-feeling" to={`/read/${feeling.id}`}>
+            <Link className="btn-primary read-feeling" to="/read" state={{ feeling: feeling.id, from: 'home' }}>
               <BookOpen size={18} />
               Read a letter for {feeling.label.toLowerCase()}
             </Link>
           )}
+          <div className="home-footer-links">
+            <Link to="/write">Write a letter</Link>
+            <Link to="/about">About and privacy</Link>
+          </div>
         </section>
 
         {/* My pebbles Jar Modal */}
         {showJar && (
-          <div className="modal-scrim" role="presentation" onClick={() => setShowJar(false)}>
+          <div className="modal-scrim" role="presentation" onClick={closeJar}>
             <section
               className="pebble-modal jar-modal-wide"
               role="dialog"
               aria-modal="true"
               aria-labelledby="pebble-title"
+              ref={jarDialogRef}
               onClick={(e) => e.stopPropagation()}
             >
-              <button type="button" className="modal-close" onClick={() => setShowJar(false)} aria-label="Close">
+              <button type="button" className="modal-close" onClick={closeJar} aria-label="Close">
                 <X />
               </button>
               <Gem size={26} />
               <h2 id="pebble-title">My pebbles ({totalPebbles})</h2>
-              <p>
-                {totalPebbles > 0
-                  ? `You have gathered ${totalPebbles} ${totalPebbles === 1 ? 'pebble' : 'pebbles'} in your jar.`
-                  : 'Your jar is waiting—try adding a gratitude note on Calm or marking a good moment.'}
-              </p>
+              <p>{totalPebbles} pebbles{pebbleBreakdown.length ? `: ${pebbleBreakdown.join(', ')}` : ''}.</p>
+              <p>Earned pebbles are a count and have no text.</p>
 
               {/* Empty state with clear action when no saved lists exist */}
               {goodMemories.length === 0 && gratitudePebbles.length === 0 && keptPebbles.length === 0 && (
@@ -281,22 +307,12 @@ export default function HomeScreen() {
                           <Sparkles size={14} />
                         </span>
                         <div className="pebble-shelf-meta">
-                          <p className="pebble-shelf-note">“{item.text}”</p>
+                          <p className="pebble-shelf-note">â€œ{item.text}â€</p>
                           <span className="pebble-shelf-sender">
                             {new Date(item.created).toLocaleDateString()}
                           </span>
                         </div>
-                        <button
-                          type="button"
-                          className="shelf-delete-btn"
-                          aria-label="Delete good-memory pebble"
-                          onClick={() => {
-                            deleteGoodMemory(item.id);
-                            setJarTick((t) => t + 1);
-                          }}
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        <InlineDelete label="Delete" onDelete={() => { deleteGoodMemory(item.id); setJarTick((t) => t + 1); }} />
                       </li>
                     ))}
                   </ul>
@@ -311,22 +327,12 @@ export default function HomeScreen() {
                     {gratitudePebbles.map((item) => (
                       <li key={item.id} className="pebble-shelf-item">
                         <div className="pebble-shelf-meta">
-                          <p className="pebble-shelf-note">“{item.text}”</p>
+                          <p className="pebble-shelf-note">â€œ{item.text}â€</p>
                           <span className="pebble-shelf-sender">
                             {new Date(item.created).toLocaleDateString()}
                           </span>
                         </div>
-                        <button
-                          type="button"
-                          className="shelf-delete-btn"
-                          aria-label="Delete gratitude pebble"
-                          onClick={() => {
-                            deleteGratitudePebble(item.id);
-                            setJarTick((t) => t + 1);
-                          }}
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        <InlineDelete label="Delete" onDelete={() => { deleteGratitudePebble(item.id); setJarTick((t) => t + 1); }} />
                       </li>
                     ))}
                   </ul>
@@ -342,18 +348,19 @@ export default function HomeScreen() {
                       <li key={item.hash} className="pebble-shelf-item">
                         <PebbleArt color={item.color} word={item.word} size={74} />
                         <div className="pebble-shelf-meta">
-                          {item.note && <p className="pebble-shelf-note">“{item.note}”</p>}
+                          {item.note && <p className="pebble-shelf-note">â€œ{item.note}â€</p>}
                           <span className="pebble-shelf-sender">
-                            From {item.from} · {new Date(item.keptAt || item.created).toLocaleDateString()}
+                            From {item.from} Â· {new Date(item.keptAt || item.created).toLocaleDateString()}
                           </span>
                         </div>
+                        <InlineDelete label="Delete" onDelete={() => { deleteKeptPebble(item.hash); setJarTick((t) => t + 1); }} />
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              <button type="button" className="btn-secondary" onClick={() => setShowJar(false)}>
+              <button type="button" className="btn-secondary" onClick={closeJar}>
                 Close
               </button>
             </section>
@@ -446,3 +453,4 @@ export default function HomeScreen() {
     </AppShell>
   );
 }
+

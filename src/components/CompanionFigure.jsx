@@ -155,7 +155,7 @@ export default function CompanionFigure({
           <path d="M 89 98 Q 100 109 111 98 Z" fill={colors.beakLower} />
         </g>
       </svg>
-      {(outfit.birthdayHat || outfit.beanie || outfit.scarf || outfit.snowflakePin) && <svg
+      {(outfit.beanie || outfit.scarf || outfit.snowflakePin) && <svg
         viewBox="0 0 200 230" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"
         className="peng-accessories" aria-hidden="true"
       >
@@ -164,12 +164,7 @@ export default function CompanionFigure({
           <path d="M119 143 L137 143 L133 171 Q132 176 125 174 L117 171 Z" fill={isPink?'#c85c82':'#5a9bd5'}/>
           <path d="M64 135 Q100 148 137 135" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="3"/>
         </g>}
-        {outfit.birthdayHat && <g className="peng-birthday-hat">
-          <path d="M65 38 L100 0 L135 38 Q100 31 65 38Z" fill="#ffcf70" stroke="#a96f39" strokeWidth="3" strokeLinejoin="round"/>
-          <path d="M72 31 Q100 26 128 31" fill="none" stroke="#ed8a99" strokeWidth="6"/>
-          <circle cx="100" cy="2" r="7" fill="#fff2b3"/>
-        </g>}
-        {!outfit.birthdayHat && outfit.beanie && <g className="peng-beanie">
+        {outfit.beanie && <g className="peng-beanie">
           <path d="M57 43 Q59 8 100 8 Q141 8 143 43 Q100 32 57 43Z" fill={isPink?'#c85c82':'#5a9bd5'} stroke="#fff" strokeOpacity=".75" strokeWidth="3"/>
           <path d="M57 39 Q100 31 143 39 L143 49 Q100 41 57 49Z" fill={isPink?'#e8a5bb':'#a5d0f0'}/>
           <circle cx="100" cy="7" r="7" fill="#fff2b3"/>

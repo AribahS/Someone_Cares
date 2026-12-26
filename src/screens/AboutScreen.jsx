@@ -15,7 +15,7 @@ export default function AboutScreen() {
         <div>
           <button
             type="button"
-            onClick={() => navigate('/home')}
+            onClick={() => navigate(window.history.state?.idx > 0 ? -1 : '/home')}
             className="btn-secondary"
           >
             <ArrowLeft size={16} aria-hidden="true" />
@@ -51,14 +51,18 @@ export default function AboutScreen() {
             </h2>
             <ul className="list-disc pl-5 space-y-2" style={{ color: 'var(--ink-muted)' }}>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Feelings are never stored:</strong> Choosing a feeling never saves to your browser or sends anything over the network.
+                <strong style={{ color: 'var(--ink)' }}>Feelings:</strong> The feeling you choose is never stored or sent. It lives only in this tab while you browse and is not in the address bar.
               </li>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>This device:</strong> Your penguin choice, appearance, sender unlock, and any letters you keep are stored in this browser on this device.
+                <strong style={{ color: 'var(--ink)' }}>Saved on this device (localStorage):</strong> Companion choice, day or night choice, the two names, outfit settings, letters you keep, copies of letters you wrote, pinned letters, notes to myself, and your pebble jar (gratitude notes, good moments, kept pebble gifts, pebble count, and the dates and link hashes used to avoid counting activity twice). Sound is not remembered.
               </li>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Letters:</strong> A shared letter travels inside its link and is not stored on a server. Anyone with the complete link can read it.
+                <strong style={{ color: 'var(--ink)' }}>Letters you send:</strong> The letter is inside the link after the # sign, which browsers do not send to the website's server. Anyone with the full link can read it, and the app you use to send the link (a chat app, for example) can see it too. Nothing is stored on a server, so the app cannot tell you when a letter is opened. A shared link cannot be taken back or deleted.
               </li>
+              <li>
+                <strong style={{ color: 'var(--ink)' }}>The site:</strong> No accounts, no analytics, no ads.
+              </li>
+              <li>Fonts load from Google Fonts, which can see your IP address.</li>
             </ul>
           </div>
 

@@ -9,7 +9,7 @@ import SnowGlobe from '../components/SnowGlobe';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
 import {
   addGratitudePebble,
-  addPebble,
+  addDailyPebble,
   getGratitudePebbles,
   MAX_GRATITUDE_CHARS,
 } from '../utils/pebbleJar';
@@ -36,6 +36,7 @@ export default function CalmScreen() {
   const [gratitudeDropKey, setGratitudeDropKey] = useState(0);
   const [gratitudeCount, setGratitudeCount] = useState(() => getGratitudePebbles().length);
   const [gratitudeSavedMsg, setGratitudeSavedMsg] = useState('');
+  const [breathingNotice, setBreathingNotice] = useState('');
 
   useEffect(() => {
     if (!isRunning) return undefined;
@@ -45,7 +46,7 @@ export default function CalmScreen() {
         setIsRunning(false);
         setPhaseIndex(0);
         setSecondsLeft(phases[0].seconds);
-        addPebble();
+        addDailyPebble('breathing');
         return;
       }
       const next = phaseIndex + 1;
@@ -67,6 +68,7 @@ export default function CalmScreen() {
   const handleToggle = () => { sfx.click(); setIsRunning((previous) => !previous); };
   const handleReset = () => {
     sfx.click(); setIsRunning(false); setPhaseIndex(0); setSecondsLeft(phases[0].seconds);
+    setBreathingNotice('Breathing reset.');
   };
   const handleAnotherPebble = () => {
     sfx.click();
@@ -108,6 +110,7 @@ export default function CalmScreen() {
           <button type="button" onClick={handleToggle} className="btn-primary min-w-[120px]">{isRunning?<><Pause size={16}/><span>Pause</span></>:<><Play size={16}/><span>{phaseIndex===0&&secondsLeft===phases[0].seconds?'Start':'Resume'}</span></>}</button>
           <button type="button" onClick={handleReset} className="btn-secondary"><RotateCcw size={16}/><span>Reset</span></button>
         </div>
+        {breathingNotice && <p role="status" className="sr-only">{breathingNotice}</p>}
       </section>
 
       <HugComfort/>

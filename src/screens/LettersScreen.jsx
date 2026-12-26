@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, Copy, LayoutGrid, List, Pin, Share2, Trash2, X } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { ArrowRight, BookOpen, Copy, LayoutGrid, List, Pin, Share2, X } from 'lucide-react';
 import letters, { FEELINGS } from '../data/letters';
 import { sfx } from '../utils/sound';
 import AppShell from '../components/AppShell';
+import InlineDelete from '../components/InlineDelete';
 import PostcardArt from '../components/PostcardArt';
 import { useCompanion } from '../context/CompanionContext';
 import {
@@ -12,6 +13,8 @@ import {
   getPinnedIds,
   MAX_PINNED_LETTERS,
   togglePinLetter,
+  deleteKeptLetter,
+  deleteKeptPostcard,
 } from '../utils/keptLetters';
 import { deleteWrittenLetter, getWrittenLetters } from '../utils/writtenLetters';
 import { deleteSelfNote, getSelfNotes } from '../utils/selfNotes';
@@ -26,7 +29,7 @@ function ribbonColorForPaper(paper) {
   })[paper] || '#d8a66a';
 }
 
-function ScrollCard({ letter, isPinned, onOpen, onTogglePin }) {
+function ScrollCard({ letter, isPinned, onOpen, onTogglePin, onDelete }) {
   const longPressTimer = useRef(null);
   const longPressed = useRef(false);
 
@@ -70,6 +73,7 @@ function ScrollCard({ letter, isPinned, onOpen, onTogglePin }) {
       >
         <Pin size={14} />
       </button>
+      <InlineDelete label="Delete" onDelete={() => onDelete(letter.encodedLink)} />
 
       <button
         type="button"
@@ -107,38 +111,26 @@ function ScrollCard({ letter, isPinned, onOpen, onTogglePin }) {
 
 export default function LettersScreen() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const { companion } = useCompanion();
 
-  const paramFeeling = searchParams.get('feeling');
-  const validParam = FEELINGS.some((f) => f.id === paramFeeling) ? paramFeeling : 'all';
-  const [selectedFeeling, setSelectedFeeling] = useState(validParam);
-  const [keptLetters] = useState(getKeptLetters);
-  const [keptPostcards] = useState(getKeptPostcards);
+  const initialFeeling = location.state?.feeling;
+  const [selectedFeeling, setSelectedFeeling] = useState(FEELINGS.some((f) => f.id === initialFeeling) ? initialFeeling : 'all');
+  const [keptLetters, setKeptLetters] = useState(getKeptLetters);
+  const [keptPostcards, setKeptPostcards] = useState(getKeptPostcards);
   const [writtenLetters, setWrittenLetters] = useState(getWrittenLetters);
   const [selfNotes, setSelfNotes] = useState(getSelfNotes);
   const [pinnedIds, setPinnedIds] = useState(getPinnedIds);
   const [viewMode, setViewMode] = useState('shelf'); // 'shelf' | 'list'
   const [pinNotice, setPinNotice] = useState('');
+  const [filterNotice, setFilterNotice] = useState('');
   const [readingSelfNote, setReadingSelfNote] = useState(null);
-
-  useEffect(() => {
-    const p = searchParams.get('feeling');
-    if (p && FEELINGS.some((f) => f.id === p)) {
-      setSelectedFeeling(p);
-    } else if (!p) {
-      setSelectedFeeling('all');
-    }
-  }, [searchParams]);
 
   const handleSelectCategory = (id) => {
     sfx.click();
     setSelectedFeeling(id);
-    if (id === 'all') {
-      setSearchParams({});
-    } else {
-      setSearchParams({ feeling: id });
-    }
+    setFilterNotice(id === 'all' ? 'Showing all feelings.' : `Showing ${FEELINGS.find((item) => item.id === id)?.label || 'selected'} letters.`);
+    navigate('.', { replace: true, state: { feeling: id } });
   };
 
   const handleTogglePin = (encodedLink) => {
@@ -175,6 +167,11 @@ export default function LettersScreen() {
     setSelfNotes(deleteSelfNote(id));
     if (readingSelfNote?.id === id) setReadingSelfNote(null);
   };
+  const removeKeptLetter = (encodedLink) => {
+    setKeptLetters(deleteKeptLetter(encodedLink));
+    setPinnedIds(getPinnedIds());
+  };
+  const removeKeptPostcard = (encodedLink) => setKeptPostcards(deleteKeptPostcard(encodedLink));
 
   const pinnedLetters = keptLetters.filter((l) => pinnedIds.includes(l.encodedLink));
   const regularLetters = keptLetters.filter((l) => !pinnedIds.includes(l.encodedLink));
@@ -261,6 +258,7 @@ export default function LettersScreen() {
                         isPinned
                         onOpen={(item) => navigate(`/kept/${item.encodedLink}`)}
                         onTogglePin={handleTogglePin}
+                        onDelete={removeKeptLetter}
                       />
                     ))}
                   </div>
@@ -281,6 +279,7 @@ export default function LettersScreen() {
                         isPinned={false}
                         onOpen={(item) => navigate(`/kept/${item.encodedLink}`)}
                         onTogglePin={handleTogglePin}
+                        onDelete={removeKeptLetter}
                       />
                     ))}
                   </div>
@@ -317,6 +316,7 @@ export default function LettersScreen() {
                       <strong>For {letter.to}</strong>
                       <span>{letter.body.replace(/\s+/gu, ' ').slice(0, 150)}</span>
                     </button>
+                    <InlineDelete label="Delete" onDelete={() => removeKeptLetter(letter.encodedLink)} />
                     <button
                       type="button"
                       className={`btn-secondary list-pin-btn ${isPinned ? 'is-pinned' : ''}`}
@@ -340,17 +340,13 @@ export default function LettersScreen() {
             <div className="wooden-shelf">
               <div className="framed-postcards-row">
                 {keptPostcards.map((card) => (
-                  <button
-                    key={card.encodedLink}
-                    type="button"
-                    className="framed-postcard-slot"
-                    onClick={() => navigate(`/kept/${card.encodedLink}`)}
-                  >
-                    <span className="postcard-frame">
-                      <PostcardArt art={card.art} companion={companion?.id || 'sunshine'} />
-                    </span>
-                    <span className="scroll-caption">From {card.from}</span>
-                  </button>
+                  <div key={card.encodedLink} className="framed-postcard-item">
+                    <button type="button" className="framed-postcard-slot" onClick={() => navigate(`/kept/${card.encodedLink}`)}>
+                      <span className="postcard-frame"><PostcardArt art={card.art} companion={companion?.id || 'sunshine'} /></span>
+                      <span className="scroll-caption">From {card.from}</span>
+                    </button>
+                    <InlineDelete label="Delete" onDelete={() => removeKeptPostcard(card.encodedLink)} />
+                  </div>
                 ))}
               </div>
               <div className="shelf-plank" aria-hidden="true" />
@@ -387,15 +383,7 @@ export default function LettersScreen() {
                       <BookOpen size={16} />
                       Read
                     </button>
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      aria-label="Delete note to myself"
-                      onClick={() => removeSelfNote(note.id)}
-                    >
-                      <Trash2 size={16} />
-                      Delete
-                    </button>
+                    <InlineDelete label="Delete" onDelete={() => removeSelfNote(note.id)} />
                   </div>
                 </article>
               ))}
@@ -413,9 +401,9 @@ export default function LettersScreen() {
         {/* 4. LETTERS YOU WROTE */}
         <section className="kept-letters-section" aria-labelledby="written-letters-heading">
           <h2 id="written-letters-heading">Letters you wrote</h2>
-          {writtenLetters.length ? (
+          {writtenLetters.filter((letter) => letter.kind !== 'postcard').length ? (
             <div className="written-letter-list">
-              {writtenLetters.map((letter) => (
+              {writtenLetters.filter((letter) => letter.kind !== 'postcard').map((letter) => (
                 <article className="written-letter-card" key={letter.encodedLink}>
                   <button
                     type="button"
@@ -442,15 +430,7 @@ export default function LettersScreen() {
                       <Share2 size={16} />
                       Share again
                     </button>
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      aria-label="Delete written letter"
-                      onClick={() => removeWritten(letter)}
-                    >
-                      <Trash2 size={16} />
-                      Delete
-                    </button>
+                    <InlineDelete label="Delete" onDelete={() => removeWritten(letter)} />
                   </div>
                 </article>
               ))}
@@ -463,6 +443,22 @@ export default function LettersScreen() {
               </Link>
             </div>
           )}
+        </section>
+
+        <section className="kept-letters-section" aria-labelledby="sent-postcards-heading">
+          <h2 id="sent-postcards-heading">Postcards you sent</h2>
+          {writtenLetters.filter((item) => item.kind === 'postcard').length ? (
+            <div className="written-letter-list">{writtenLetters.filter((item) => item.kind === 'postcard').map((card) => (
+              <article className="written-letter-card" key={card.encodedLink}>
+                <strong>To {card.to}</strong><span>{card.body.replace(/\s+/gu, ' ').slice(0, 130)}</span>
+                <div className="written-letter-actions">
+                  <button type="button" className="btn-secondary" onClick={() => copyAgain(card)}><Copy size={16}/>Copy link again</button>
+                  <button type="button" className="btn-secondary" onClick={() => shareAgain(card)}><Share2 size={16}/>Share again</button>
+                  <InlineDelete label="Delete" onDelete={() => removeWritten(card)} />
+                </div>
+              </article>
+            ))}</div>
+          ) : <div className="empty-state-row"><p>Postcards you send on this phone will appear here.</p><Link to="/write?mode=postcard" className="btn-secondary">Send a postcard</Link></div>}
         </section>
 
         <header className="space-y-2">
@@ -521,6 +517,7 @@ export default function LettersScreen() {
             </button>
           ))}
         </div>
+        {filterNotice && <p role="status" aria-live="polite" className="sr-only">{filterNotice}</p>}
 
         <div className="grid grid-cols-1 gap-3.5">
           {visibleItems.map((item) => (
@@ -529,7 +526,7 @@ export default function LettersScreen() {
               key={item.id}
               onClick={() => {
                 sfx.pop();
-                navigate(`/read/${item.feelingId}?id=${item.id}&from=${selectedFeeling}`);
+                navigate('/read', { state: { feeling: item.feelingId, letterId: item.id, from: selectedFeeling } });
               }}
               className="letter-paper w-full text-left p-5 sm:p-6 transition-colors hover:border-[var(--border-strong)] cursor-pointer flex items-center justify-between gap-4 group"
             >
@@ -590,14 +587,7 @@ export default function LettersScreen() {
               <p>{readingSelfNote.body}</p>
             </div>
             <div className="self-note-modal-actions">
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => removeSelfNote(readingSelfNote.id)}
-              >
-                <Trash2 size={16} />
-                Delete
-              </button>
+              <InlineDelete label="Delete" onDelete={() => removeSelfNote(readingSelfNote.id)} />
               <button
                 type="button"
                 className="btn-primary"

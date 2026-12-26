@@ -12,9 +12,9 @@ export const PEBBLES = [
   },
   {
     day: 2,
-    quote: 'Even the darkest night will end and the sun will rise.',
+    quote: 'The dark can stay a while; a small light can still be here.',
     theme: 'Hope',
-    author: 'Victor Hugo',
+    author: 'Written for Someone Cares',
   },
   {
     day: 3,
@@ -24,21 +24,21 @@ export const PEBBLES = [
   },
   {
     day: 4,
-    quote: "There is a crack in everything, that's how the light gets in.",
+    quote: 'A little light can find its way through an ordinary day.',
     theme: 'Light',
-    author: 'Leonard Cohen',
+    author: 'Written for Someone Cares',
   },
   {
     day: 5,
-    quote: 'It takes courage to grow up and become who you really are.',
+    quote: 'There is room to become yourself at your own pace.',
     theme: 'Courage',
-    author: 'E.E. Cummings',
+    author: 'Written for Someone Cares',
   },
   {
     day: 6,
-    quote: 'Almost everything will work again if you unplug it for a few minutes, including you.',
+    quote: 'Even a quiet pause belongs in the middle of a busy day.',
     theme: 'Rest',
-    author: 'Anne Lamott',
+    author: 'Written for Someone Cares',
   },
   {
     day: 7,
@@ -48,21 +48,21 @@ export const PEBBLES = [
   },
   {
     day: 8,
-    quote: 'In the middle of winter, I found there was, within me, an invincible summer.',
+    quote: 'Some warmth can stay tucked inside, even on a cold day.',
     theme: 'Resilience',
-    author: 'Albert Camus',
+    author: 'Written for Someone Cares',
   },
   {
     day: 9,
-    quote: 'Be soft. Do not let the world make you hard. Do not let pain make you hate.',
+    quote: 'Softness can sit beside a hard day, quietly keeping its place.',
     theme: 'Gentleness',
-    author: 'Kurt Vonnegut',
+    author: 'Written for Someone Cares',
   },
   {
     day: 10,
-    quote: 'Small deeds done are better than great deeds planned.',
+    quote: 'One small thing, already done, can be enough for now.',
     theme: 'Small steps',
-    author: 'Peter Marshall',
+    author: 'Written for Someone Cares',
   },
   {
     day: 11,
@@ -84,9 +84,9 @@ export const PEBBLES = [
   },
   {
     day: 14,
-    quote: 'Peace comes from within. Do not seek it without.',
+    quote: 'A quiet corner of the day can hold a little peace.',
     theme: 'Peace',
-    author: 'Gautama Buddha',
+    author: 'Written for Someone Cares',
   },
   {
     day: 15,
@@ -96,9 +96,9 @@ export const PEBBLES = [
   },
   {
     day: 16,
-    quote: 'A single kind word can warm three winter months.',
+    quote: 'A kind word can make a cold afternoon feel less empty.',
     theme: 'Warmth',
-    author: 'Japanese proverb',
+    author: 'Written for Someone Cares',
   },
   {
     day: 17,
@@ -108,15 +108,15 @@ export const PEBBLES = [
   },
   {
     day: 18,
-    quote: 'Hope is being able to see that there is light despite all of the darkness.',
+    quote: 'Hope can be a small light, barely brighter than a window.',
     theme: 'Hope',
-    author: 'Desmond Tutu',
+    author: 'Written for Someone Cares',
   },
   {
     day: 19,
-    quote: 'Wherever you are, be there totally.',
+    quote: 'This little moment is allowed to be just this moment.',
     theme: 'Presence',
-    author: 'Eckhart Tolle',
+    author: 'Written for Someone Cares',
   },
   {
     day: 20,
@@ -126,15 +126,15 @@ export const PEBBLES = [
   },
   {
     day: 21,
-    quote: 'No act of kindness, no matter how small, is ever wasted.',
+    quote: 'A small kindness leaves a warm mark somewhere.',
     theme: 'Kindness',
-    author: 'Aesop',
+    author: 'Written for Someone Cares',
   },
   {
     day: 22,
-    quote: 'The secret of getting ahead is getting started.',
+    quote: 'A beginning can be as small as turning toward the page.',
     theme: 'Beginnings',
-    author: 'Mark Twain',
+    author: 'Written for Someone Cares',
   },
   {
     day: 23,
@@ -162,15 +162,15 @@ export const PEBBLES = [
   },
   {
     day: 27,
-    quote: 'The greatest glory in living lies not in never falling, but in rising every time we fall.',
+    quote: 'A pause after a stumble still belongs to the journey.',
     theme: 'Courage',
-    author: 'Nelson Mandela',
+    author: 'Written for Someone Cares',
   },
   {
     day: 28,
-    quote: 'A flower does not think of competing with the flower next to it. It just blooms.',
+    quote: 'A flower opens in its own small time.',
     theme: 'Acceptance',
-    author: 'Zen proverb',
+    author: 'Written for Someone Cares',
   },
   {
     day: 29,

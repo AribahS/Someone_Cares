@@ -32,7 +32,7 @@ const letters = {
     {
       id: "sad-5",
       title: "The sun will find you again",
-      body: `"Even the darkest night will end and the sun will rise." — Victor Hugo\n\nI know it doesn't feel like morning right now. It feels like midnight that won't move.\n\nBut mornings have a way of sneaking in gently, one ray of light at a time. A warm breeze, a friendly word, a song that makes you hum.\n\nHold on for that moment. It's coming for you.\n\nUntil then, rest right here. You are loved.`,
+      body: `Even the dark has small, quiet places where a little light can stay.\n\nI know it doesn't feel like morning right now. It feels like midnight that won't move.\n\nBut mornings have a way of sneaking in gently, one ray of light at a time. A warm breeze, a friendly word, a song that makes you hum.\n\nHold on for that moment. It's coming for you.\n\nUntil then, rest right here. You are loved.`,
     },
   ],
 
@@ -111,7 +111,7 @@ const letters = {
     {
       id: "tired-4",
       title: "Unplugging the machine",
-      body: `"Almost everything will work again if you unplug it for a few minutes, including you." — Anne Lamott\n\nYou are not a smartphone. You can't just be plugged in for 20 minutes and expected to run at 100% capacity again.\n\nYou need real, slow, quiet time.\n\nTurn down the brightness. Close the tabs in your mind. Put your feet up.\n\nYou are allowed to have an off switch.`,
+      body: `A quiet pause can belong in the middle of a busy day.\n\nYou are not a smartphone. You can't just be plugged in for 20 minutes and expected to run at 100% capacity again.\n\nYou need real, slow, quiet time.\n\nTurn down the brightness. Close the tabs in your mind. Put your feet up.\n\nYou are allowed to have an off switch.`,
     },
     {
       id: "tired-5",

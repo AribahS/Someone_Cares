@@ -23,8 +23,11 @@ import {
   getKeptPostcard,
   keepLetter,
   keepPostcard,
+  deleteKeptLetter,
+  deleteKeptPostcard,
 } from '../utils/keptLetters';
-import { addPebble, hasKeptPebble, keepPebbleGift } from '../utils/pebbleJar';
+import { hasKeptPebble, keepPebbleGift, rewardReceivedLink } from '../utils/pebbleJar';
+import InlineDelete from '../components/InlineDelete';
 import { getNames, saveNames } from '../utils/personNames';
 import { sfx } from '../utils/sound';
 import { PaperStickers } from '../components/LetterStickers';
@@ -98,16 +101,13 @@ export default function OpenLetterScreen() {
   }, [payload]);
 
   useEffect(() => {
-    if (isKept && payload && payload.kind === 'letter' && !rewarded.current) {
-      rewarded.current = true;
-      addPebble();
-    }
-  }, [isKept, payload]);
+    if (!isKept && (kind === 'letter' || kind === 'postcard')) rewardReceivedLink(encoded);
+  }, [encoded, isKept, kind]);
 
   const finishOpening = () => {
     if (!rewarded.current) {
       rewarded.current = true;
-      addPebble();
+      rewardReceivedLink(encoded);
     }
     setPhase('letter');
     setAnimationDone(true);
@@ -136,14 +136,20 @@ export default function OpenLetterScreen() {
     setIsSaved(true);
   };
 
+  const removeKept = () => {
+    if (kind === 'postcard') deleteKeptPostcard(encoded);
+    else deleteKeptLetter(encoded);
+    if (isKept) navigate('/letters');
+    else setIsSaved(false);
+  };
+
   const savePebbleGift = () => {
     if (!payload) return;
     keepPebbleGift(payload, encoded);
     setPebbleKept(true);
   };
 
-  const hasBackAccess = Boolean(getNames());
-  const homePath = hasBackAccess ? '/home' : '/';
+  const homePath = '/home';
 
   return (
     <AppShell minimal backTo={homePath}>
@@ -262,15 +268,7 @@ export default function OpenLetterScreen() {
                 <RotateCw size={17} />
                 <span>{cardFlipped ? 'See front picture' : 'Turn card over'}</span>
               </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={savePostcard}
-                disabled={isSaved}
-              >
-                <BookmarkCheck size={17} />
-                <span>{isSaved ? 'Kept on this phone' : 'Keep this postcard'}</span>
-              </button>
+              {isSaved ? <InlineDelete label="Kept on this phone · Remove" onDelete={removeKept} /> : <button type="button" className="btn-secondary" onClick={savePostcard}><BookmarkCheck size={17} />Keep this postcard</button>}
               <button type="button" className="btn-secondary" onClick={() => window.print()}>
                 <Printer size={17} />
                 <span>Save as PDF</span>
@@ -348,15 +346,7 @@ export default function OpenLetterScreen() {
               >
                 <PaperStickers stickers={payload.stickers} />
                 <div className="letter-actions print-hidden">
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={saveLetter}
-                    disabled={isSaved}
-                  >
-                    <BookmarkCheck size={17} />
-                    {isSaved ? 'Kept on this phone' : 'Keep this letter'}
-                  </button>
+                  {isSaved ? <InlineDelete label="Kept on this phone · Remove" onDelete={removeKept} /> : <button type="button" className="btn-secondary" onClick={saveLetter}><BookmarkCheck size={17} />Keep this letter</button>}
                   <button
                     type="button"
                     className="btn-secondary"

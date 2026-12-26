@@ -4,6 +4,9 @@ const COUNT_KEY = 'someone-cares-pebbles';
 const GIFTS_KEY = 'someone-cares-kept-pebbles-v1';
 const GRATITUDE_KEY = 'someone-cares-gratitude-pebbles-v1';
 const GOOD_MEMORY_KEY = 'someone-cares-good-memories-v1';
+const REWARDED_LINKS_KEY = 'someone-cares-rewarded-link-hashes-v1';
+const COMFORT_DAYS_KEY = 'someone-cares-comfort-pebble-days-v1';
+const BREATH_DAYS_KEY = 'someone-cares-breath-pebble-days-v1';
 
 export const MAX_GRATITUDE_CHARS = 80;
 export const MAX_GOOD_MEMORY_CHARS = 100;
@@ -49,6 +52,31 @@ export function addPebble() {
   return count;
 }
 
+function localDateKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function rewardReceivedLink(encodedLink) {
+  if (!encodedLink) return false;
+  const hashes = safeReadJson(REWARDED_LINKS_KEY, []);
+  const hash = hashString(encodedLink);
+  if (Array.isArray(hashes) && hashes.includes(hash)) return false;
+  safeWriteJson(REWARDED_LINKS_KEY, [...(Array.isArray(hashes) ? hashes : []), hash]);
+  addPebble();
+  return true;
+}
+
+export function addDailyPebble(kind) {
+  const key = kind === 'breathing' ? BREATH_DAYS_KEY : COMFORT_DAYS_KEY;
+  const dates = safeReadJson(key, []);
+  const today = localDateKey();
+  if (Array.isArray(dates) && dates.includes(today)) return false;
+  safeWriteJson(key, [...(Array.isArray(dates) ? dates : []), today]);
+  addPebble();
+  return true;
+}
+
 export function getKeptPebbles() {
   const parsed = safeReadJson(GIFTS_KEY, []);
   if (!Array.isArray(parsed)) return [];
@@ -80,6 +108,12 @@ export function keepPebbleGift(payload, encodedLink) {
   };
   safeWriteJson(GIFTS_KEY, [record, ...existingList]);
   return { record, alreadyKept: false };
+}
+
+export function deleteKeptPebble(hash) {
+  const next = getKeptPebbles().filter((item) => item.hash !== hash);
+  safeWriteJson(GIFTS_KEY, next);
+  return next;
 }
 
 export function getGratitudePebbles() {

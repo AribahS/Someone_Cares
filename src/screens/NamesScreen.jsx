@@ -13,19 +13,20 @@ export default function NamesScreen() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { companion } = useCompanion();
-  const firstSetup = params.get('first') === '1' || !existing;
+  const requested = params.get('next');
+  const next = ['/home', '/write', '/letters', '/calm'].includes(requested) ? requested : '/home';
   const submit = (event) => {
     event.preventDefault();
     const saved = saveNames(you, other);
     if (!saved) { setError('Please enter both names.'); return; }
-    if (!companion && firstSetup) navigate('/pick-companion', { replace: true });
-    else navigate('/home', { replace: true });
+    if (!companion) navigate(`/pick-companion?next=${encodeURIComponent(next)}`, { replace: true });
+    else navigate(next, { replace: true });
   };
 
   return <AppShell><section className="names-card">
     <UsersRound size={30} aria-hidden="true" />
-    <h2>{firstSetup ? 'A little introduction' : 'Names'}</h2>
-    {firstSetup && <p>What should we call you? Who are you writing to?</p>}
+    <h2>Who is this letter for?</h2>
+    <p>What should we call you? Who are you writing to?</p>
     <form onSubmit={submit}>
       <label htmlFor="your-name">What should we call you?</label>
       <input id="your-name" maxLength={20} value={you} onChange={event => { setYou(event.target.value); setError(''); }} autoComplete="given-name" required />

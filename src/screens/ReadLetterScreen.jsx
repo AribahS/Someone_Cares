@@ -1,24 +1,22 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, ArrowLeft, Download, RefreshCw, Wind, Sparkles } from 'lucide-react';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
 import { getRandomLetter, getLettersForFeeling, FEELINGS } from '../data/letters';
 import { sfx } from '../utils/sound';
 import AppShell from '../components/AppShell';
 import CompanionFigure from '../components/CompanionFigure';
-import { addPebble, getRandomGoodMemory } from '../utils/pebbleJar';
+import { addDailyPebble, getRandomGoodMemory } from '../utils/pebbleJar';
 
 const GOOD_MEMORY_TRIGGERS = new Set(['sad', 'lonely', 'tired', 'overwhelmed']);
 
 export default function ReadLetterScreen() {
-  const { feeling } = useParams();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const { feeling, letterId, from } = location.state || {};
   const navigate = useNavigate();
   const { companion } = useCompanion();
 
   const activeCompanion = companion || COMPANIONS.sunshine;
-  const fromCategory = searchParams.get('from');
-
   const [currentLetter, setCurrentLetter] = useState(null);
   const [opened, setOpened] = useState(false);
   const [goodMemory] = useState(() =>
@@ -32,26 +30,21 @@ export default function ReadLetterScreen() {
   };
 
   useEffect(() => {
-    const requestedId = searchParams.get('id');
     const pool = getLettersForFeeling(feeling || 'sad');
     let letter = null;
-    if (requestedId) {
-      letter = pool.find((l) => l.id === requestedId) || null;
+    if (letterId) {
+      letter = pool.find((l) => l.id === letterId) || null;
     }
     if (!letter) {
       letter = getRandomLetter(feeling || 'sad');
     }
     setCurrentLetter(letter);
     setOpened(false);
-  }, [feeling, searchParams]);
+  }, [feeling, letterId]);
 
   const handleBackToLetters = () => {
     sfx.click();
-    if (fromCategory === 'all') {
-      navigate('/letters');
-    } else {
-      navigate(`/letters?feeling=${fromCategory || feelingMeta.id}`);
-    }
+    navigate('/letters', { state: { feeling: from !== 'all' ? from : undefined } });
   };
 
   const handleNextLetter = () => {
@@ -65,7 +58,9 @@ export default function ReadLetterScreen() {
     window.print();
   };
 
-  const openEnvelope = () => { if (!opened) addPebble(); setOpened(true); };
+  const openEnvelope = () => { if (!opened) addDailyPebble('comfort'); setOpened(true); };
+
+  if (!location.state || !FEELINGS.some((item) => item.id === feeling)) return <Navigate to="/letters" replace />;
 
   return (
     <AppShell>

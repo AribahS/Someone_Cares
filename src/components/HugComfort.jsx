@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Heart } from 'lucide-react';
 import CompanionFigure from './CompanionFigure';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
-import { getNames } from '../utils/personNames';
 
 export default function HugComfort() {
   const { companion } = useCompanion();
@@ -21,8 +20,7 @@ export default function HugComfort() {
     holdActive.current = false;
     setHolding(false);
     setReceived(true);
-    const otherName = getNames()?.other || 'Someone';
-    setLine(`${otherName} is thinking of you too.`);
+    setLine(`${active.name} is right here with you.`);
     try { navigator.vibrate?.([30, 40, 30]); } catch { /* Vibration is optional. */ }
     resetTimer.current = window.setTimeout(() => {
       setReceived(false);

@@ -39,6 +39,14 @@ export function getKeptLetter(encodedLink) {
   return getKeptLetters().find((letter) => letter.encodedLink === encodedLink) || null;
 }
 
+export function deleteKeptLetter(encodedLink) {
+  const next = getKeptLetters().filter((letter) => letter.encodedLink !== encodedLink);
+  safeSet(LETTERS_KEY, next);
+  const pins = getPinnedIds().filter((id) => id !== encodedLink);
+  safeSet(PINNED_KEY, pins);
+  return next;
+}
+
 export function getPinnedIds() {
   const parsed = safeGet(PINNED_KEY, []);
   return Array.isArray(parsed) ? parsed.slice(0, MAX_PINNED_LETTERS) : [];
@@ -75,6 +83,12 @@ export function keepPostcard(payload, encodedLink) {
 
 export function getKeptPostcard(encodedLink) {
   return getKeptPostcards().find((card) => card.encodedLink === encodedLink) || null;
+}
+
+export function deleteKeptPostcard(encodedLink) {
+  const next = getKeptPostcards().filter((card) => card.encodedLink !== encodedLink);
+  safeSet(POSTCARDS_KEY, next);
+  return next;
 }
 
 export function getKeptItem(encodedLink) {

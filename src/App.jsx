@@ -14,7 +14,7 @@ import OpenLetterScreen from './screens/OpenLetterScreen';
 import { getNames } from './utils/personNames';
 
 function WithNames({ children }) {
-  return getNames() ? children : <Navigate to="/names?first=1" replace />;
+  return getNames() ? children : <Navigate to="/names?next=/write" replace />;
 }
 
 export default function App() {
@@ -23,16 +23,17 @@ export default function App() {
       <Routes>
         <Route path="/" element={<IntroScreen />} />
         <Route path="/pick-companion" element={<PickCompanionScreen />} />
-        <Route path="/home" element={<WithNames><HomeScreen /></WithNames>} />
+        <Route path="/home" element={<HomeScreen />} />
         <Route path="/open" element={<OpenLetterScreen />} />
         <Route path="/kept/:encoded" element={<OpenLetterScreen />} />
         <Route path="/reply" element={<ReplyLetterScreen />} />
         <Route path="/feelings" element={<Navigate to="/home" replace />} />
-        <Route path="/letters" element={<WithNames><LettersScreen /></WithNames>} />
-        <Route path="/read/:feeling" element={<WithNames><ReadLetterScreen /></WithNames>} />
+        <Route path="/letters" element={<LettersScreen />} />
+        <Route path="/read" element={<ReadLetterScreen />} />
+        <Route path="/read/:feeling" element={<Navigate to="/letters" replace />} />
         <Route path="/names" element={<NamesScreen />} />
         <Route path="/write" element={<WithNames><WriteLetterScreen /></WithNames>} />
-        <Route path="/calm" element={<WithNames><CalmScreen /></WithNames>} />
+        <Route path="/calm" element={<CalmScreen />} />
         <Route path="/letter/:letterId" element={<Navigate to="/letters" replace />} />
         <Route path="/manage/:letterId" element={<Navigate to="/letters" replace />} />
         <Route path="/about" element={<AboutScreen />} />

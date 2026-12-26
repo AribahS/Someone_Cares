@@ -240,7 +240,6 @@ export default function WriteLetterScreen() {
       body,
     });
     const nextLink = getShareUrl(payload);
-    keepWrittenLetter(payload, new URL(nextLink).hash.slice(1));
     setLink(nextLink);
     setError('');
   };
@@ -279,6 +278,7 @@ export default function WriteLetterScreen() {
       signoff: postcardSignoff,
     });
     const nextLink = getShareUrl(payload);
+    keepWrittenLetter(payload, new URL(nextLink).hash.slice(1));
     setLink(nextLink);
     setError('');
   };

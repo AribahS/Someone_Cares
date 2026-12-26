@@ -28,13 +28,16 @@ const fillText = async (page, selector, value) => page.$eval(selector, (element,
 }, value);
 
 await sender.goto(base, { waitUntil: 'networkidle0' });
-await clickButton(sender, 'Get started');
+await clickButton(sender, 'Write a letter');
+await sender.waitForSelector('.pick-card');
+await clickButton(sender, 'Continue with Sunshine');
+await sender.waitForFunction(() => location.pathname === '/names');
 await sender.waitForSelector('#your-name');
 await fillText(sender, '#your-name', '  Ari  ');
 await fillText(sender, '#other-name', '  Maya  ');
 await clickButton(sender, 'Save names');
-await sender.waitForFunction(() => location.pathname === '/pick-companion');
-await clickButton(sender, 'Continue with Sunshine');
+await sender.waitForFunction(() => location.pathname === '/write');
+await clickTab(sender, 'Home');
 await sender.waitForFunction(() => location.pathname === '/home');
 await sender.evaluate(() => localStorage.setItem('someone-cares-mode', 'night'));
 await sender.reload({ waitUntil: 'networkidle0' });
@@ -80,13 +83,6 @@ assert.equal(await recipient.$eval('.letter-to', node => node.innerText), 'A let
 await recipient.screenshot({ path: `${out}/05-opened-letter-night.png`, fullPage: true });
 await clickButton(recipient, 'Keep this letter');
 await clickButton(recipient, 'Back home');
-await recipient.waitForSelector('#your-name');
-assert.equal(await recipient.$eval('#your-name', node => node.value), '', 'first-time recipient sees name setup after reading');
-await fillText(recipient, '#your-name', 'Maya');
-await fillText(recipient, '#other-name', 'Ari');
-await clickButton(recipient, 'Save names');
-await recipient.waitForFunction(() => location.pathname === '/pick-companion');
-await clickButton(recipient, 'Continue with Moonlight');
 await recipient.waitForFunction(() => location.pathname === '/home');
 await recipient.waitForSelector('.mobile-tabs a', { timeout: 5000 }); await clickTab(recipient, 'Letters');
 await recipient.waitForFunction(() => location.pathname === '/letters');

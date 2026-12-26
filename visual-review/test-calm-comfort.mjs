@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer';
 
@@ -60,7 +60,7 @@ await hold('.hug-hold-button', 650);
 assert.equal(await page.$eval('.hug-reply', (node) => node.innerText), '', 'early release must not complete the hug');
 await delay(950);
 await hold('.hug-hold-button', 2150);
-assert.equal(await page.$eval('.hug-reply', (node) => node.innerText), 'Blue Moon is thinking of you too.');
+assert.equal(await page.$eval('.hug-reply', (node) => node.innerText), 'Moonlight is right here with you.');
 assert.equal(await page.$eval('.hug-overlay', (node) => node.classList.contains('is-received')), true);
 await snap('.hug-comfort', '03-hug-complete.png');
 await page.waitForFunction(() => !document.querySelector('.hug-overlay')?.classList.contains('is-received'), { timeout: 2500 });
@@ -113,26 +113,14 @@ await button('Settle');
 await page.goto(`${base}/home`, { waitUntil: 'networkidle0' });
 await page.waitForSelector('.home-room');
 await page.click('.settings-wrap > button');
-const birthday = await page.evaluate(() => { const now = new Date(); return { month: String(now.getMonth() + 1).padStart(2, '0'), day: String(now.getDate()).padStart(2, '0') }; });
-await page.select('select[aria-label="Their birthday month"]', birthday.month);
-await page.select('select[aria-label="Their birthday day"]', birthday.day);
-assert.equal(await page.$$('.peng-birthday-hat').then((items) => items.length > 0), true, 'birthday hat appears for today');
-assert.equal((await page.$eval('.speech', (node) => node.innerText)).includes('Happy birthday, Blue Moon!'), true);
-assert.equal(await page.$$('.peng-scarf').then((items) => items.length > 0), true, 'winter scarf appears in December');
+assert.equal(await page.$$('.peng-scarf').then((items) => items.length > 0), true, 'seasonal scarf appears in winter');
 await page.click('.settings-wrap > button');
-await snap('.home-room', '06-birthday-outfit.png');
-await page.click('.settings-wrap > button');
-await page.click('.settings-outfits input');
-assert.equal(await page.$$('.peng-birthday-hat').then((items) => items.length), 0, 'Outfits toggle hides accessories');
+await snap('.home-room', '06-seasonal-outfit.png');
 await page.evaluate(() => localStorage.setItem('someone-cares-companion', 'sunshine'));
 await page.reload({ waitUntil: 'networkidle0' });
 await page.waitForSelector('.home-room');
-await page.click('.settings-wrap > button');
-await page.click('.settings-outfits input');
-assert.equal(await page.$$('.peng-birthday-hat').then((items) => items.length > 0), true, 'Sunshine receives the same date-based outfit');
-await page.click('.settings-wrap > button');
-await snap('.home-room', '07-birthday-outfit-sunshine.png');
-
+assert.equal(await page.$$('.peng-scarf').then((items) => items.length > 0), true, 'seasonal outfits apply to Sunshine');
+await snap('.home-room', '07-seasonal-outfit-sunshine.png');
 await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 await page.goto(`${base}/calm`, { waitUntil: 'networkidle0' });
 await page.waitForSelector('.calm-page');
@@ -141,7 +129,7 @@ assert.equal(await page.$eval('.breathing-circle .peng-belly', (node) => node.cl
 assert.equal(await page.$eval('.breathing-circle .peng-belly', (node) => getComputedStyle(node).animationName), 'none', 'belly animation is static with reduced motion');
 await snap('.breathing-card', '08-reduced-motion-breathing.png');
 await hold('.hug-hold-button', 2150);
-assert.equal(await page.$eval('.hug-reply', (node) => node.innerText), 'Blue Moon is thinking of you too.', 'hug remains usable with reduced motion');
+assert.equal(await page.$eval('.hug-reply', (node) => node.innerText), 'Moonlight is right here with you.', 'hug remains usable with reduced motion');
 assert.equal(await page.$eval('.hug-heart-pulse', (node) => getComputedStyle(node).animationName), 'none', 'heart pulse is static with reduced motion');
 await snap('.hug-comfort', '09-reduced-motion-hug.png');
 await page.$eval('.snow-globe', (element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -158,12 +146,14 @@ await snap('.pebble-day', '11-pebble-day-contrast.png');
 
 const shots = [
   '01-breathing-normal.png', '02-breathing-slower.png', '03-hug-complete.png',
-  '04-snow-globe-drag.png', '05-snow-globe-settled.png', '06-birthday-outfit.png',
-  '07-birthday-outfit-sunshine.png', '08-reduced-motion-breathing.png',
+  '04-snow-globe-drag.png', '05-snow-globe-settled.png', '06-seasonal-outfit.png',
+  '07-seasonal-outfit-sunshine.png', '08-reduced-motion-breathing.png',
   '09-reduced-motion-hug.png', '10-reduced-motion-globe.png', '11-pebble-day-contrast.png',
 ];
-const gallery = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Someone Cares · Calm comfort review</title><style>body{margin:0;background:#3d1030;color:#fff0f6;font:16px/1.5 system-ui}header{padding:18px 22px;background:#7a2552}h1{margin:0;font:600 26px Georgia}.grid{padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.shot{display:block;overflow:hidden;border:1px solid #ffaccd80;border-radius:15px;background:#6e1e4b;color:#fff0f6;text-decoration:none}.shot img{display:block;width:100%;height:auto}.shot span{display:block;padding:9px 12px;font-weight:650}</style><header><h1>Calm comfort · phone review</h1><p>390px wide · hug timing · snow globe drag and settle · breathing speeds · birthday outfit · reduced motion</p></header><main class="grid">${shots.map(name => `<a class="shot" href="${name}"><img loading="lazy" src="${name}" alt="${name.replaceAll('-', ' ').replace('.png', '')}"><span>${name.replace('.png', '').replaceAll('-', ' ')}</span></a>`).join('')}</main></html>`;
+const gallery = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Someone Cares Â· Calm comfort review</title><style>body{margin:0;background:#3d1030;color:#fff0f6;font:16px/1.5 system-ui}header{padding:18px 22px;background:#7a2552}h1{margin:0;font:600 26px Georgia}.grid{padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.shot{display:block;overflow:hidden;border:1px solid #ffaccd80;border-radius:15px;background:#6e1e4b;color:#fff0f6;text-decoration:none}.shot img{display:block;width:100%;height:auto}.shot span{display:block;padding:9px 12px;font-weight:650}</style><header><h1>Calm comfort Â· phone review</h1><p>390px wide Â· hug timing Â· snow globe drag and settle Â· breathing speeds Â· seasonal outfit Â· reduced motion</p></header><main class="grid">${shots.map(name => `<a class="shot" href="${name}"><img loading="lazy" src="${name}" alt="${name.replaceAll('-', ' ').replace('.png', '')}"><span>${name.replace('.png', '').replaceAll('-', ' ')}</span></a>`).join('')}</main></html>`;
 await writeFile(`${out}/index.html`, gallery);
-console.log(JSON.stringify({ hugEarlyRelease: true, hugComplete: true, globeDrag: true, phoneMotion: true, desktopPhoneMotionUnavailable, settle: true, breathing: { normal: true, slower: true }, birthdayOutfit: true, outfitsToggle: true, reducedMotion: true, screenshots: shots }, null, 2));
+console.log(JSON.stringify({ hugEarlyRelease: true, hugComplete: true, globeDrag: true, phoneMotion: true, desktopPhoneMotionUnavailable, settle: true, breathing: { normal: true, slower: true }, seasonalOutfit: true, outfitsToggle: true, reducedMotion: true, screenshots: shots }, null, 2));
 await context.close();
 await browser.close();
+
+

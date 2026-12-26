@@ -1,21 +1,13 @@
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useCompanion } from '../context/CompanionContext';
 import { useTheme } from '../context/ThemeContext';
 import CompanionFigure from '../components/CompanionFigure';
-import { getNames } from '../utils/personNames';
 
 export default function IntroScreen() {
-  const navigate = useNavigate();
   const { companion } = useCompanion();
   const { mode } = useTheme();
-
-  useEffect(() => {
-    if (companion) {
-      navigate(getNames() ? '/home' : '/names?first=1', { replace: true });
-    }
-  }, [companion, navigate]);
+  const readTo = companion ? '/home' : '/pick-companion?next=%2Fhome';
+  const writeTo = companion ? '/write' : '/pick-companion?next=%2Fwrite';
 
   return (
     <div
@@ -41,24 +33,19 @@ export default function IntroScreen() {
             style={{ color: 'var(--ink-muted)' }}
             className="text-base sm:text-lg leading-relaxed"
           >
-            A quiet space to read a comforting letter, write something kind, or take a slow breath.
+            Comfort letters for anyone, and private letters between two people.
           </p>
         </div>
 
         <div className="pt-2 flex flex-col items-center gap-4">
-          <button
-            type="button"
-            onClick={() => navigate('/names?first=1')}
-            className="btn-primary px-8"
-          >
-            <span>Get started</span>
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
+          <Link to={readTo} className="btn-primary px-8">I need a letter</Link>
+          <Link to={writeTo} className="btn-secondary px-8">Write a letter</Link>
 
           <p style={{ color: 'var(--ink-muted)' }} className="text-sm">
             Free, English-only, and never stores how you feel.
           </p>
         </div>
+        <footer><Link to="/about" className="btn-secondary">About and privacy</Link></footer>
       </div>
     </div>
   );
