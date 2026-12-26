@@ -1,0 +1,18 @@
+{
+  "name": "Someone Cares",
+  "short_name": "SomeoneCares",
+  "description": "A letter for how you feel, from a penguin who cares.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f9ff",
+  "theme_color": "#6CB4EE",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+
