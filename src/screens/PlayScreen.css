@@ -28,3 +28,13 @@
   background: #0f2444;
 }
 .play-levels { display: flex; gap: 4px; }
+.play-snowball-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+@media (max-width: 520px) {
+  .play-top { padding: 6px 8px; gap: 4px; }
+  .play-top h1 { font-size: 1rem; white-space: nowrap; }
+  .play-tools { gap: 4px; }
+  .play-top button { min-width: 38px; min-height: 40px; padding: 6px 9px; }
+  .play-bar { gap: 6px; padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px)); }
+  .play-bar button { min-height: 40px; padding: 6px 9px; font-size: 12px; }
+  .play-snowball-actions { width: 100%; }
+}

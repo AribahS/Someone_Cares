@@ -152,7 +152,7 @@ export default function OpenLetterScreen() {
   const homePath = '/home';
 
   return (
-    <AppShell minimal backTo={homePath}>
+    <AppShell minimal backTo={homePath} hideTabsOnDesktop={!payload}>
       <div className="open-letter-screen">
         {!payload ? (
           <section className="broken-letter letter-paper" role="alert">

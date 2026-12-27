@@ -8,7 +8,7 @@ import CompanionFigure from './CompanionFigure';
 import { useOutfits } from '../context/OutfitContext';
 
 const ITEMS=[{to:'/home',label:'Home',icon:Home},{to:'/letters',label:'Letters',icon:BookOpen},{to:'/write',label:'Write',icon:PenLine},{to:'/listen',label:'Listen',icon:MessageCircleHeart},{to:'/calm',label:'Calm',icon:Wind}];
-export default function AppShell({children, minimal=false, backTo='/home'}) {
+export default function AppShell({children, minimal=false, backTo='/home', hideTabsOnDesktop=false}) {
  const navigate=useNavigate(), location=useLocation(); const {companion,resetCompanion}=useCompanion(); const {mode,toggleMode}=useTheme(); const [soundOn,setSoundOn]=useState(isSoundEnabled()); const [settingsOpen,setSettingsOpen]=useState(false);
  const settingsRef=useRef(null);
  const [navNotice,setNavNotice]=useState('');
@@ -41,7 +41,7 @@ export default function AppShell({children, minimal=false, backTo='/home'}) {
    <main className={`scene-main ${home?'home-main':''} ${minimal?'minimal-main':''}`}>
     {home ? children : minimal ? <div className="minimal-content">{children}</div> : <><div className="ice-strip"><h1>{title}</h1><span>Take your time. You are welcome here.</span></div><section className="room-floor"><div className="content-wrap">{children}</div></section></>}
    </main>
-   <nav className={`mobile-tabs ${minimal?'minimal-tabs':''}`} aria-label="Bottom navigation" style={{gridTemplateColumns:`repeat(${visibleItems.length},1fr)`}}>{visibleItems.map(({to,label,icon:Icon})=><NavLink key={to} to={to} onClick={()=>{sfx.click();setNavNotice(location.pathname===to?`${label} is open.`:'')}}><Icon size={20}/><span>{label}</span></NavLink>)}</nav>
+   <nav className={`mobile-tabs ${minimal?'minimal-tabs':''} ${hideTabsOnDesktop?'hide-tabs-on-desktop':''}`} aria-label="Bottom navigation" style={{gridTemplateColumns:`repeat(${visibleItems.length},1fr)`}}>{visibleItems.map(({to,label,icon:Icon})=><NavLink key={to} to={to} onClick={()=>{sfx.click();setNavNotice(location.pathname===to?`${label} is open.`:'')}}><Icon size={20}/><span>{label}</span></NavLink>)}</nav>
    <span className="sr-only" role="status" aria-live="polite">{navNotice}</span>
  </div>
 }

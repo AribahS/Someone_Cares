@@ -124,6 +124,44 @@ export default function PlayScreen() {
     setMsg('All swept.');
   };
 
+  const addSnowball = () => {
+    const g = game.current;
+    if (g.balls.length >= 5) {
+      setMsg('There are already five snowballs. Rebuild to clear them.');
+      return;
+    }
+    const r = g.startR || 18;
+    const spots = [0.18, 0.34, 0.5, 0.66, 0.82].map((part) => clamp(g.w * part, r, g.w - r));
+    const x = spots.reduce((best, candidate) => {
+      const space = (position) => Math.min(...g.balls.map((ball) => Math.abs(ball.x - position) - ball.r - r), Infinity);
+      return space(candidate) > space(best) ? candidate : best;
+    }, spots[0]);
+    g.balls.push({ x, y: g.floor - r, r, vx: 0, vy: 0, rot: 0, squash: 0, flung: false, on: null });
+    g.builtAt = 0;
+    sfx.pop();
+    setMsg('Snowball added. Drag it to roll and stack.');
+  };
+
+  const throwSnowball = () => {
+    const g = game.current;
+    if (g.pengs.length < 2) return;
+    const from = g.pengs[0];
+    const target = g.pengs[1];
+    g.throws.push({ fromX: from.x, fromY: from.y - g.size * 0.62, x: target.x, y: target.y - g.size * 0.55, start: performance.now(), fromPeng: 0 });
+    from.vy = -160;
+    sfx.pop();
+    setMsg('Snowball thrown.');
+  };
+
+  const rebuild = () => {
+    const g = game.current;
+    g.balls = [];
+    g.drag = null;
+    g.builtAt = 0;
+    g.tooBigWarned = false;
+    setMsg('Snowballs cleared. Add one to start again.');
+  };
+
   useEffect(() => {
     const g = game.current;
     const canvas = canvasRef.current;
@@ -143,10 +181,10 @@ export default function PlayScreen() {
       g.w = w;
       g.h = h;
       g.floor = h - 36;
-      const pengH = clamp(h * 0.42, 130, 250);
+      const pengH = clamp(h * (w <= 640 ? 0.25 : 0.3), 100, 260);
       g.size = Math.round(pengH / 1.15);
-      g.startR = clamp(h * 0.036, 16, 30);
-      g.maxR = clamp(h * 0.078, 34, 68);
+      g.startR = clamp(pengH * 0.15, 14, 28);
+      g.maxR = clamp(pengH * 0.2, 20, 56);
 
       const ratio = window.devicePixelRatio || 1;
       canvas.width = Math.round(w * ratio);
@@ -357,7 +395,7 @@ export default function PlayScreen() {
             p.vy = -160;
           }
 
-          const speed = hugging ? 290 : 58;
+          const speed = hugging ? 360 : 58;
           const diff = p.goal - p.x;
           const step = clamp(diff, -speed * dt, speed * dt);
           p.x += step + p.vx * dt;
@@ -658,6 +696,8 @@ export default function PlayScreen() {
       !ball &&
       g.pengs.find((p) => Math.abs(p.x - x) < g.size * 0.52 && y > p.y - g.size * 1.15 && y < p.y + 10);
 
+    if (peng) g.hugUntil = 0;
+
     if (ball) {
       ball.on = null;
       ball.vx = 0;
@@ -927,6 +967,11 @@ export default function PlayScreen() {
         </div>
         <button type="button" onClick={hug}><Heart size={18} />Hug</button>
         <button type="button" onClick={brush}><Snowflake size={18} />Brush</button>
+        <div className="play-snowball-actions" role="group" aria-label="Snowball controls">
+          <button type="button" onClick={addSnowball}>Add snowball</button>
+          <button type="button" onClick={throwSnowball}>Throw</button>
+          <button type="button" onClick={rebuild}>Rebuild</button>
+        </div>
       </div>
     </div>
   );
