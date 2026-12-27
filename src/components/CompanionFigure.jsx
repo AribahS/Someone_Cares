@@ -9,7 +9,7 @@ import { useOutfits } from '../context/OutfitContext';
 export default function CompanionFigure({
   companion = 'sunshine',
   size = 64,
-  mood = 'normal', // 'normal', 'hug'
+  mood = 'normal', // 'normal', 'hug', 'listening'
   className = '',
   interactive = false,
   onPet = null,

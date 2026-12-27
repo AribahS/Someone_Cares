@@ -4,7 +4,6 @@ import { ArrowLeft, Maximize, Minimize2, Volume2, VolumeX } from 'lucide-react';
 import CompanionFigure from './CompanionFigure';
 import HugComfort from './HugComfort';
 import SnowGlobe from './SnowGlobe';
-import PlayInSnow from './PlayInSnow';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
 import { useTheme } from '../context/ThemeContext';
 import { isSoundEnabled, toggleSound } from '../utils/sound';
@@ -58,7 +57,7 @@ export default function FullScreenCalm({ experience }) {
   const [soundOn, setSoundOn] = useState(isSoundEnabled());
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullScreenSupported, setFullScreenSupported] = useState(false);
-  const title = { breathe: 'Breathe', hug: 'A hug', globe: 'Snow globe', play: 'Play in the snow' }[experience];
+  const title = { breathe: 'Breathe', hug: 'A hug', globe: 'Snow globe' }[experience];
   const close = useCallback(() => navigate('/calm', { replace: true }), [navigate]);
 
   useEffect(() => {
@@ -139,7 +138,6 @@ export default function FullScreenCalm({ experience }) {
       {experience === 'breathe' && <BreatheExperience companion={active}/>}
       {experience === 'hug' && <HugComfort fullScreen/>}
       {experience === 'globe' && <SnowGlobe fullScreen/>}
-      {experience === 'play' && <PlayInSnow chosen={active}/>}
     </div>
     <span className="sr-only">{mode} mode</span>
   </main>;

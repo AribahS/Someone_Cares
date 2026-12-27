@@ -52,8 +52,27 @@ const scenarios = [
   { name: 'postcard back', path: `/open${new URL(pl).hash}`, setup: async p => { await p.evaluate(() => [...document.querySelectorAll('button')].find(node => node.textContent.includes('Turn card over'))?.click()); } },
   { name: 'pebble gift', path: `/open${new URL(gl).hash}` },
   { name: 'reply', path: `/reply${new URL(ll).hash}` },
+  { name: 'listen start', path: '/listen' },
+  { name: 'listen mid conversation', path: '/listen', setup: p => sendListen(p, ['Work has been weighing on me today.']) },
+  { name: 'listen options', path: '/listen', setup: p => sendListen(p, ['Work has been weighing on me today.', 'The deadline is close and I feel overwhelmed.']) },
+  { name: 'listen heavy', path: '/listen', setup: p => sendListen(p, ['I want to die tonight.']) },
+  { name: 'listen after let it go', path: '/listen', setup: p => clearListen(p) },
 ];
 const selector = 'button:not([disabled]),a[href],[role="button"]:not([disabled]),[role="tab"]';
+const listenOnly = process.argv.includes('--listen-only');
+async function sendListen(page, messages) {
+  for (const value of messages) {
+    const before = await page.$$eval('.listen-bubble.listen-penguin:not(.listen-thinking)', items => items.length);
+    await page.$eval('#listen-input', (node, text) => { const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; setter.call(node, text); node.dispatchEvent(new Event('input', { bubbles: true })); }, value);
+    await page.click('.listen-compose-actions .btn-primary');
+    await page.waitForFunction(count => document.querySelectorAll('.listen-bubble.listen-penguin:not(.listen-thinking)').length > count, {}, before);
+  }
+}
+async function clearListen(page) {
+  await sendListen(page, ['A little has been on my mind.']);
+  await page.evaluate(() => [...document.querySelectorAll('button')].find(button => button.textContent.trim() === 'Let it go')?.click());
+  await page.waitForFunction(() => !document.querySelector('.listen-clearing') && document.querySelectorAll('.listen-user').length === 0);
+}
 async function makePage(scenario) {
   const context = await browser.createBrowserContext(); const page = await context.newPage();
   const errors = [];
@@ -68,6 +87,7 @@ async function makePage(scenario) {
 }
 function signature(data) { return JSON.stringify(data); }
 for (const scenario of scenarios) {
+  if (listenOnly && !scenario.name.startsWith('listen ')) continue;
   console.log(`Sweeping ${scenario.name}`);
   const baseSetup = await makePage(scenario);
   const controls = await baseSetup.page.evaluate(query => [...document.querySelectorAll(query)].filter(node => {
@@ -103,20 +123,22 @@ for (const scenario of scenarios) {
     await trial.context.close();
   }
 }
-const menuPage = await makePage({ name: 'settings dismiss checks', path: '/home' });
-await menuPage.page.click('[aria-label="Settings"]');
-await menuPage.page.keyboard.press('Escape');
-assert.equal(await menuPage.page.$eval('[aria-label="Settings"]', node => node.getAttribute('aria-expanded')), 'false', 'Escape closes settings');
-await menuPage.page.click('[aria-label="Settings"]');
-await menuPage.page.click('.scene-main');
-assert.equal(await menuPage.page.$eval('[aria-label="Settings"]', node => node.getAttribute('aria-expanded')), 'false', 'outside click closes settings');
-await menuPage.page.click('[aria-label="Settings"]');
-await menuPage.page.click('.settings-menu-item');
-await menuPage.page.waitForFunction(() => location.pathname === '/names');
-assert.equal(await menuPage.page.$eval('[aria-label="Settings"]', node => node.getAttribute('aria-expanded')), 'false', 'choice closes settings');
-await menuPage.context.close();
+if (!listenOnly) {
+  const menuPage = await makePage({ name: 'settings dismiss checks', path: '/home' });
+  await menuPage.page.click('[aria-label="Settings"]');
+  await menuPage.page.keyboard.press('Escape');
+  assert.equal(await menuPage.page.$eval('[aria-label="Settings"]', node => node.getAttribute('aria-expanded')), 'false', 'Escape closes settings');
+  await menuPage.page.click('[aria-label="Settings"]');
+  await menuPage.page.click('.scene-main');
+  assert.equal(await menuPage.page.$eval('[aria-label="Settings"]', node => node.getAttribute('aria-expanded')), 'false', 'outside click closes settings');
+  await menuPage.page.click('[aria-label="Settings"]');
+  await menuPage.page.click('.settings-menu-item');
+  await menuPage.page.waitForFunction(() => location.pathname === '/names');
+  assert.equal(await menuPage.page.$eval('[aria-label="Settings"]', node => node.getAttribute('aria-expanded')), 'false', 'choice closes settings');
+  await menuPage.context.close();
+}
 console.table(failures);
-console.log(`Sweep: ${scenarios.length} states, ${failures.length} failures`);
+console.log(`Sweep: ${listenOnly ? scenarios.filter(scenario => scenario.name.startsWith('listen ')).length : scenarios.length} states, ${failures.length} failures`);
 await browser.close();
 assert.equal(failures.length, 0, 'Button sweep found controls with no observable change or runtime errors');
 

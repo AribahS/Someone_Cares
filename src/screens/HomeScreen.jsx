@@ -266,6 +266,7 @@ export default function HomeScreen() {
           )}
           <div className="home-footer-links">
             <Link to="/write">Write a letter</Link>
+            <Link to="/listen">Talk it out</Link>
             <Link to="/about">About and privacy</Link>
           </div>
         </section>

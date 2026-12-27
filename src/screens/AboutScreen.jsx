@@ -45,6 +45,10 @@ export default function AboutScreen() {
           </div>
 
           <div className="space-y-3 text-base leading-relaxed">
+            <section aria-labelledby="listen-about-heading" className="space-y-2">
+              <h2 id="listen-about-heading" className="text-lg font-semibold">Listen</h2>
+              <p style={{ color: 'var(--ink-muted)' }}>What you type there is never saved or sent. It stays only on the screen and disappears when you leave or tap “Let it go.” The penguin uses pre-written words and is not a person. It reads English only and can miss things. If you write something that sounds very heavy, the penguin will say so and ask you to tell someone close to you.</p>
+            </section>
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Lock size={17} aria-hidden="true" />
               <span>What is stored and what isn't</span>

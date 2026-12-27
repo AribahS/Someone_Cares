@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { Home, BookOpen, PenLine, Wind, Volume2, VolumeX, Sun, Moon, ArrowLeftRight, Settings, ArrowLeft } from 'lucide-react';
+import { Home, BookOpen, PenLine, MessageCircleHeart, Wind, Volume2, VolumeX, Sun, Moon, ArrowLeftRight, Settings, ArrowLeft } from 'lucide-react';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
 import { useTheme } from '../context/ThemeContext';
 import { sfx, isSoundEnabled, toggleSound } from '../utils/sound';
 import CompanionFigure from './CompanionFigure';
 import { useOutfits } from '../context/OutfitContext';
 
-const ITEMS=[{to:'/home',label:'Home',icon:Home},{to:'/letters',label:'Letters',icon:BookOpen},{to:'/write',label:'Write',icon:PenLine},{to:'/calm',label:'Calm',icon:Wind}];
+const ITEMS=[{to:'/home',label:'Home',icon:Home},{to:'/letters',label:'Letters',icon:BookOpen},{to:'/write',label:'Write',icon:PenLine},{to:'/listen',label:'Listen',icon:MessageCircleHeart},{to:'/calm',label:'Calm',icon:Wind}];
 export default function AppShell({children, minimal=false, backTo='/home'}) {
  const navigate=useNavigate(), location=useLocation(); const {companion,resetCompanion}=useCompanion(); const {mode,toggleMode}=useTheme(); const [soundOn,setSoundOn]=useState(isSoundEnabled()); const [settingsOpen,setSettingsOpen]=useState(false);
  const settingsRef=useRef(null);
@@ -17,7 +17,7 @@ export default function AppShell({children, minimal=false, backTo='/home'}) {
  const visibleItems=ITEMS;
  const active=companion||COMPANIONS.sunshine, home=location.pathname==='/home';
  const page=location.pathname==='/read'||location.pathname.startsWith('/read/')||location.pathname.startsWith('/kept/')?'reader':location.pathname.slice(1);
- const title=({letters:'Letters',write:'Write & send',reply:'Write back',names:'Names',calm:'Calm',reader:'A letter for you',about:'About and privacy',open:'A letter for you'})[page];
+ const title=({letters:'Letters',write:'Write & send',listen:'Listen',reply:'Write back',names:'Names',calm:'Calm',reader:'A letter for you',about:'About and privacy',open:'A letter for you'})[page];
  return <div className={`app-shell page-${page}`} data-companion={active.id} data-mode={mode}>
    <div className="aurora" aria-hidden="true"><i/><i/></div>
    <header className={`site-header ${minimal?'minimal-header':''}`}>

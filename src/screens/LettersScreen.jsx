@@ -1,3 +1,5 @@
+
+
 import { useState, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowRight, BookOpen, Copy, LayoutGrid, List, Pin, Share2, X } from 'lucide-react';
@@ -179,22 +181,22 @@ export default function LettersScreen() {
   const visibleItems =
     selectedFeeling === 'all'
       ? FEELINGS.flatMap((f) =>
-          (letters[f.id] || []).map((l) => ({
-            ...l,
-            feelingId: f.id,
-            feelingLabel: f.label,
-            dotColor: f.dotColor,
-          }))
-        )
+        (letters[f.id] || []).map((l) => ({
+          ...l,
+          feelingId: f.id,
+          feelingLabel: f.label,
+          dotColor: f.dotColor,
+        }))
+      )
       : (letters[selectedFeeling] || []).map((l) => {
-          const meta = FEELINGS.find((f) => f.id === selectedFeeling);
-          return {
-            ...l,
-            feelingId: selectedFeeling,
-            feelingLabel: meta?.label || selectedFeeling,
-            dotColor: meta?.dotColor || '#7DAEE0',
-          };
-        });
+        const meta = FEELINGS.find((f) => f.id === selectedFeeling);
+        return {
+          ...l,
+          feelingId: selectedFeeling,
+          feelingLabel: meta?.label || selectedFeeling,
+          dotColor: meta?.dotColor || '#7DAEE0',
+        };
+      });
 
   return (
     <AppShell>
@@ -452,8 +454,8 @@ export default function LettersScreen() {
               <article className="written-letter-card" key={card.encodedLink}>
                 <strong>To {card.to}</strong><span>{card.body.replace(/\s+/gu, ' ').slice(0, 130)}</span>
                 <div className="written-letter-actions">
-                  <button type="button" className="btn-secondary" onClick={() => copyAgain(card)}><Copy size={16}/>Copy link again</button>
-                  <button type="button" className="btn-secondary" onClick={() => shareAgain(card)}><Share2 size={16}/>Share again</button>
+                  <button type="button" className="btn-secondary" onClick={() => copyAgain(card)}><Copy size={16} />Copy link again</button>
+                  <button type="button" className="btn-secondary" onClick={() => shareAgain(card)}><Share2 size={16} />Share again</button>
                   <InlineDelete label="Delete" onDelete={() => removeWritten(card)} />
                 </div>
               </article>
