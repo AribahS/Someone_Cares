@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.someone_cares.twa",
+      "sha256_cert_fingerprints": [
+        "25:A4:54:CA:44:B1:9F:44:20:DE:44:39:D4:B4:4A:64:F7:66:1E:67:05:6F:1A:5D:2A:5E:AA:2C:36:44:1B:8B"
+      ]
+    }
+  }
+]
