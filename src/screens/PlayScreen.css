@@ -2,7 +2,7 @@
   position: fixed; inset: 0; z-index: 100;
   display: flex; flex-direction: column;
   height: 100dvh; overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #1f5288, #0b1f3f 85%);
+  background: linear-gradient(180deg, #050d20 0%, #0a1b3b 52%, #15325e 100%);
   color: #f1f8ff; user-select: none;
 }
 .play button {
@@ -18,8 +18,49 @@
 .play-tools { display: flex; gap: 8px; }
 .play-msg { margin: 0; padding: 0 14px; text-align: center; font-family: Lora, serif; min-height: 1.5em; }
 .play-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
-.play-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.play-peng { position: absolute; top: 0; left: 0; transform-origin: 50% 100%; pointer-events: none; }
+.play-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.play-stars { position: absolute; inset: 0; }
+.play-star { position: absolute; border-radius: 50%; background: #eef6ff; transform: translate(-50%, -50%); }
+.play-star-tiny { width: 1.6px; height: 1.6px; }
+.play-star-med { width: 2.6px; height: 2.6px; box-shadow: 0 0 4px rgba(210, 232, 255, .55); }
+.play-star-sparkle { width: 10px; height: 10px; border-radius: 0; background: transparent; fill: #f4f9ff; filter: drop-shadow(0 0 4px rgba(185, 224, 255, .75)); }
+.play-star.is-twinkling { animation: play-star-twinkle 5.5s ease-in-out infinite; }
+@keyframes play-star-twinkle {
+  0%, 100% { opacity: .28; transform: translate(-50%, -50%) scale(.85); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+.play-shooting-star {
+  position: absolute; top: 10%; left: 16%;
+  width: 96px; height: 2px; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(220, 240, 255, 0), rgba(220, 240, 255, .95));
+  transform: rotate(22deg) translateX(-160px);
+  opacity: 0;
+  animation: play-shooting 19s linear -4s infinite;
+}
+@keyframes play-shooting {
+  0%, 91% { opacity: 0; transform: rotate(22deg) translateX(-120px); }
+  92.5% { opacity: 1; }
+  97.5% { opacity: 0; transform: rotate(22deg) translateX(460px); }
+  100% { opacity: 0; transform: rotate(22deg) translateX(460px); }
+}
+.play-blue-moon {
+  position: absolute; top: clamp(12px, 2.5vh, 26px); right: clamp(14px, 3vw, 36px);
+  width: clamp(68px, 10.5vw, 108px); height: clamp(68px, 10.5vw, 108px);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 22px rgba(125, 190, 255, .52));
+}
+.play-blue-moon::before {
+  content: ""; position: absolute; inset: -34%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(135, 198, 255, .28) 0%, rgba(135, 198, 255, .08) 48%, transparent 72%);
+  z-index: -1;
+}
+.play-blue-moon svg { width: 100%; height: 100%; display: block; }
+.play-moon-ground-glow {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+  background: radial-gradient(ellipse 68% 70% at 80% 88%, rgba(135, 198, 255, .22), transparent 68%);
+}
+.play-stage canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.play-peng { position: absolute; top: 0; left: 0; z-index: 1; transform-origin: 50% 100%; pointer-events: none; }
 .play-peng > div { width: 120px; transform-origin: top left; }
 .play-heart { position: absolute; top: 0; left: 0; color: #ff8fb4; opacity: 0; pointer-events: none; }
 .play-bar {
@@ -29,6 +70,10 @@
 }
 .play-levels { display: flex; gap: 4px; }
 .play-snowball-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .play-star.is-twinkling { animation: none; }
+  .play-shooting-star { display: none; animation: none; }
+}
 @media (max-width: 520px) {
   .play-top { padding: 6px 8px; gap: 4px; }
   .play-top h1 { font-size: 1rem; white-space: nowrap; }

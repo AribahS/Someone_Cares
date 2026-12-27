@@ -8,6 +8,24 @@ import './PlayScreen.css';
 const LEVELS = { Light: 50, Medium: 130, Heavy: 300 };
 const COL = 8;
 const ICE_COLORS = ['#ffffff', '#dcf2ff', '#a9daf7', '#c2e8fc'];
+const PLAY_STARS = Array.from({ length: 80 }, (_, index) => {
+  const seed = index * 137 + 29;
+  const x = ((seed * 37) % 98) + 1;
+  // Keep stars mostly in the upper two thirds (2%..65%), avoiding the moon corner slightly
+  const y = index < 68 ? ((seed * 19) % 63) + 2 : ((seed * 23) % 16) + 56;
+  const kind = index % 8 === 0 ? 'sparkle' : index % 3 === 0 ? 'med' : 'tiny';
+  const twinkle = index % 2 === 0;
+  return {
+    id: index,
+    left: `${x}%`,
+    top: `${y}%`,
+    kind,
+    twinkle,
+    delay: `${-((seed % 70) / 10).toFixed(1)}s`,
+    duration: `${(4.2 + (seed % 40) / 10).toFixed(1)}s`,
+    opacity: kind === 'sparkle' ? 0.92 : 0.45 + ((seed % 5) * 0.11),
+  };
+});
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -949,6 +967,59 @@ export default function PlayScreen() {
       </header>
       <p className="play-msg" aria-live="polite">{msg}</p>
       <div className="play-stage" ref={stageRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <div className="play-sky" aria-hidden="true">
+          <div className="play-stars">
+            {PLAY_STARS.map((star) =>
+              star.kind === 'sparkle' ? (
+                <svg
+                  key={star.id}
+                  viewBox="0 0 24 24"
+                  className={`play-star play-star-sparkle${star.twinkle ? ' is-twinkling' : ''}`}
+                  style={{
+                    left: star.left,
+                    top: star.top,
+                    opacity: star.opacity,
+                    animationDelay: star.delay,
+                    animationDuration: star.duration,
+                  }}
+                >
+                  <path d="M12 2 L13.8 10.2 L22 12 L13.8 13.8 L12 22 L10.2 13.8 L2 12 L10.2 10.2 Z" />
+                </svg>
+              ) : (
+                <span
+                  key={star.id}
+                  className={`play-star play-star-${star.kind}${star.twinkle ? ' is-twinkling' : ''}`}
+                  style={{
+                    left: star.left,
+                    top: star.top,
+                    opacity: star.opacity,
+                    animationDelay: star.delay,
+                    animationDuration: star.duration,
+                  }}
+                />
+              )
+            )}
+          </div>
+          <div className="play-shooting-star" />
+          <div className="play-blue-moon">
+            <svg viewBox="0 0 120 120">
+              <defs>
+                <radialGradient id="play-moon-disc" cx="35%" cy="32%" r="70%">
+                  <stop offset="0%" stopColor="#f2f9ff" />
+                  <stop offset="55%" stopColor="#cde5ff" />
+                  <stop offset="100%" stopColor="#94bef0" />
+                </radialGradient>
+              </defs>
+              <circle cx="60" cy="60" r="48" fill="url(#play-moon-disc)" />
+              <circle cx="42" cy="44" r="9" fill="#89b5e8" opacity="0.45" />
+              <circle cx="72" cy="38" r="5.5" fill="#89b5e8" opacity="0.38" />
+              <ellipse cx="66" cy="70" rx="11" ry="8" fill="#82aee3" opacity="0.4" />
+              <circle cx="38" cy="74" r="4.5" fill="#82aee3" opacity="0.36" />
+              <circle cx="82" cy="58" r="3.8" fill="#89b5e8" opacity="0.34" />
+            </svg>
+          </div>
+          <div className="play-moon-ground-glow" />
+        </div>
         {['sunshine', 'moonlight'].map((id, i) => (
           <div className="play-peng" ref={pengRefs[i]} key={id}>
             <div><CompanionFigure companion={id} size={120} interactive={false} /></div>

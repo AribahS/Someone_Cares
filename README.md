@@ -1,6 +1,6 @@
 # Someone Cares
 
-Someone Cares is a free, English-only, mobile-friendly app for small moments of comfort and connection. It offers a feelings check-in, letters and keepsakes to share, private notes for yourself, a lightweight listening experience, and calming activities with two penguin companions.
+Someone Cares is a mobile-friendly app for small moments of comfort and connection. It offers a feelings check-in, letters and keepsakes to share, private notes for yourself, a lightweight listening experience, and calming activities with two penguin companions.
 
 There are no accounts, ads, or analytics. Most preferences and saved items stay in the browser on the device where they were created. Shared letters, postcards, and pebble gifts travel in their links; the app has no server-side database for them.
 
