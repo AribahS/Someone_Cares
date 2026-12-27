@@ -13,8 +13,8 @@ const desktopNotes = [
   { id: 'outer-right', text: 'always here', fraction: 0.92, drop: 18, rot: 2, delay: '0s' },
 ];
 const mobileNotes = [
-  { id: 'outer-left', text: 'thinking of you', fraction: 0.16, drop: 18, rot: -2, delay: '0s' },
-  { id: 'outer-right', text: 'always here', fraction: 0.84, drop: 18, rot: 2, delay: '0s' },
+  { id: 'outer-left', text: 'thinking of you', fraction: 0.24, drop: 18, rot: -2, delay: '0s' },
+  { id: 'outer-right', text: 'always here', fraction: 0.76, drop: 18, rot: 2, delay: '0s' },
 ];
 const snowFar = Array.from({ length: 16 }, (_, index) => {
   const seed = index * 67 + 7;
