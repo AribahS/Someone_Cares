@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Generated screenshots and galleries from visual-review tests
+/visual-review/calm-comfort/
+/visual-review/calm-polish-shots/
+/visual-review/envelope-landing-shots/
+/visual-review/four-palettes-and-reply/
+/visual-review/listen-shots/
+/visual-review/play-screenshots/
+/visual-review/two-person-flow/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
