@@ -3,7 +3,7 @@ import { Smartphone, Snowflake } from 'lucide-react';
 import CompanionFigure from './CompanionFigure';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
 
-const PARTICLE_COUNT = 128;
+const PARTICLE_COUNT = 180;
 const makeParticles = () => Array.from({ length: PARTICLE_COUNT }, () => ({
   x: Math.random(), y: Math.random(), vx: 0, vy: 0, targetY: .78 + Math.random() * .16, radius: 1.2 + Math.random() * 2,
 }));
@@ -12,7 +12,7 @@ function reducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
 }
 
-export default function SnowGlobe() {
+export default function SnowGlobe({ fullScreen = false }) {
   const { companion } = useCompanion();
   const active = companion || COMPANIONS.sunshine;
   const globeRef = useRef(null);
@@ -145,11 +145,16 @@ export default function SnowGlobe() {
       if (mode.current !== 'settled' && mode.current !== 'scattered') frame.current = requestAnimationFrame(render);
     };
     wakeRenderer.current = () => { if (!frame.current) frame.current = requestAnimationFrame(render); };
+    const onVisibilityChange = () => {
+      if (document.hidden) { if (frame.current) cancelAnimationFrame(frame.current); frame.current = 0; }
+      else if (mode.current !== 'settled' && mode.current !== 'scattered') wakeRenderer.current?.();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     const observer = new ResizeObserver(() => draw());
     if (globeRef.current) observer.observe(globeRef.current);
     draw();
     if (!reduce && mode.current !== 'settled' && mode.current !== 'scattered') wakeRenderer.current();
-    return () => { cancelAnimationFrame(frame.current); frame.current = 0; wakeRenderer.current = null; observer.disconnect(); };
+    return () => { cancelAnimationFrame(frame.current); frame.current = 0; wakeRenderer.current = null; observer.disconnect(); document.removeEventListener('visibilitychange', onVisibilityChange); };
   }, [draw, reduce]);
 
   useEffect(() => () => clearTimeout(timeout.current), []);
@@ -203,13 +208,13 @@ export default function SnowGlobe() {
     if (Math.abs(deltaX) + Math.abs(deltaY) > 1) swirl(deltaX, deltaY);
   };
 
-  return <section className="snow-globe-section" aria-labelledby="snow-globe-heading">
-    <div><h2 id="snow-globe-heading">A snow-globe moment</h2><p>Drag through the snow, or invite it to swirl on your phone.</p></div>
+  return <section className={`snow-globe-section ${fullScreen ? 'full-snow-globe-section' : ''}`} aria-label={fullScreen ? 'Snow globe experience' : 'Snow globe experience'}>
+    {!fullScreen && <div><h2 id="snow-globe-heading">A snow-globe moment</h2><p>Drag through the snow, or invite it to swirl on your phone.</p></div>}
     <div ref={globeRef} className={`snow-globe companion-${active.id}`} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={()=>{pointer.current=null}} onPointerCancel={()=>{pointer.current=null}} onLostPointerCapture={()=>{pointer.current=null}} role="img" aria-label="A snow globe with your penguin and falling snow">
       <div className="snow-globe-glow"/><CompanionFigure companion={active.id} size={126} interactive={false} className="snow-globe-penguin"/><canvas ref={canvasRef} className="snow-globe-canvas" aria-hidden="true"/><div className="snow-globe-base" aria-hidden="true"/>
     </div>
-    <p className="snow-globe-status" aria-live="polite">{status}</p>
+    {fullScreen ? <p className="snow-globe-status fullscreen-globe-hint">Drag to swirl the snow.</p> : <p className="snow-globe-status" aria-live="polite">{status}</p>}
     <div className="snow-globe-actions"><button type="button" className="btn-primary" onClick={phoneMotion?()=>{setPhoneMotion(false);setStatus('Phone shake paused.');}:enablePhoneMotion}><Smartphone size={18}/>{phoneMotion?'Stop phone shake':'Shake with my phone'}</button><button type="button" className="btn-secondary" onClick={()=>settle()}><Snowflake size={18}/>Settle</button></div>
-    {motionUnavailable&&<p className="snow-globe-status" role="status">Phone motion is unavailable here. You can still drag the globe.</p>}
+    {!fullScreen && motionUnavailable&&<p className="snow-globe-status" role="status">Phone motion is unavailable here. You can still drag the globe.</p>}
   </section>;
 }

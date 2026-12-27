@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Heart } from 'lucide-react';
 import CompanionFigure from './CompanionFigure';
 import { useCompanion, COMPANIONS } from '../context/CompanionContext';
+import { getNames } from '../utils/personNames';
 
-export default function HugComfort() {
+export default function HugComfort({ fullScreen = false }) {
   const { companion } = useCompanion();
   const active = companion || COMPANIONS.sunshine;
   const timer = useRef(null);
@@ -20,7 +21,7 @@ export default function HugComfort() {
     holdActive.current = false;
     setHolding(false);
     setReceived(true);
-    setLine(`${active.name} is right here with you.`);
+    setLine(`${getNames()?.other || active.name} is thinking of you too.`);
     try { navigator.vibrate?.([30, 40, 30]); } catch { /* Vibration is optional. */ }
     resetTimer.current = window.setTimeout(() => {
       setReceived(false);
@@ -64,14 +65,15 @@ export default function HugComfort() {
     }
   };
 
-  return <section className={`hug-comfort ${holding || received ? 'hug-active' : ''}`} aria-labelledby="hug-heading">
-    <h2 id="hug-heading">A little comfort</h2>
-    <p>Stay here and hold for two seconds.</p>
+  return <section className={`hug-comfort ${fullScreen ? 'full-hug-comfort' : ''} ${holding || received ? 'hug-active' : ''}`} aria-labelledby="hug-heading"
+    onPointerDown={fullScreen ? start : undefined} onPointerUp={fullScreen ? release : undefined} onPointerCancel={fullScreen ? release : undefined}>
+    {!fullScreen && <h2 id="hug-heading">A little comfort</h2>}
+    <p id="hug-heading">{fullScreen ? 'Hold anywhere for two seconds.' : 'Stay here and hold for two seconds.'}</p>
     <div className={`hug-figure-wrap companion-${active.id}`}>
-      <CompanionFigure companion={active.id} size={100} interactive={false}/>
+      <CompanionFigure companion={active.id} size={fullScreen ? 230 : 100} interactive={false}/>
     </div>
     <button type="button" className="btn-primary hug-hold-button" onPointerDown={start} onPointerUp={release} onPointerCancel={release} onKeyDown={event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();start(event)}}} onKeyUp={event=>{if(event.key===' '||event.key==='Enter')release()}} onContextMenu={event=>event.preventDefault()}>
-      <Heart size={19} aria-hidden="true"/>{holding?'Hold gently…':'Hold for a hug'}
+      <Heart size={19} aria-hidden="true"/>{holding?'Hold gently�':fullScreen ? 'Hold anywhere' : 'Hold for a hug'}
     </button>
     <p className="hug-reply" aria-live="polite">{line}</p>
     <div className={`hug-overlay ${holding?'is-holding':''} ${received?'is-received':''} ${releasing?'is-releasing':''} companion-${active.id}`} aria-hidden="true">

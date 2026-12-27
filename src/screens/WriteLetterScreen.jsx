@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -80,7 +80,7 @@ export default function WriteLetterScreen() {
   const [templateId, setTemplateId] = useState(OCCASION_TEMPLATES[0].id);
   const [customLabel, setCustomLabel] = useState('');
   const [body, setBody] = useState(() => makeStarter(OCCASION_TEMPLATES[0].starter, recipientName));
-  const [paper, setPaper] = useState('cream');
+  const [paper, setPaper] = useState(companion?.id === 'moonlight' ? 'blush' : 'white');
   const [envelope, setEnvelope] = useState(() => (companion?.id === 'moonlight' ? 'rose' : 'blue'));
   const [wax, setWax] = useState('gold');
   const [waxShape, setWaxShape] = useState('heart');
@@ -546,7 +546,7 @@ export default function WriteLetterScreen() {
                   <fieldset>
                     <legend>Paper</legend>
                     {[
-                      ['cream', 'Warm cream'],
+                      ['cream', 'Cream'],
                       ['white', 'Snow white'],
                       ['blush', 'Blush'],
                     ].map(([value, label]) => (
@@ -805,7 +805,7 @@ export default function WriteLetterScreen() {
             </div>
 
             <div className="pebble-preview-stage">
-              <PebbleArt color={pebbleColor} word={pebbleWord.trim() || '✨'} size={136} />
+              <PebbleArt color={pebbleColor} word={pebbleWord.trim() || 'âœ¨'} size={136} />
               {pebbleNote.trim() && <p className="pebble-preview-note">“{pebbleNote.trim()}”</p>}
             </div>
 
@@ -1044,3 +1044,4 @@ export default function WriteLetterScreen() {
     </AppShell>
   );
 }
+

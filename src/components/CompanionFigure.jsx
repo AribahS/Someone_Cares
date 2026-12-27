@@ -15,9 +15,11 @@ export default function CompanionFigure({
   onPet = null,
   breathPhase = null,
   breathDuration = 4,
+  outfitOverride = null,
 }) {
   const [isHugged, setIsHugged] = useState(false);
   const { outfit } = useOutfits();
+  const figureOutfit = outfitOverride || outfit;
 
   const compId = typeof companion === 'string' ? companion : companion?.id || 'sunshine';
   const isPink = compId === 'moonlight' || compId === 'pink';
@@ -155,21 +157,21 @@ export default function CompanionFigure({
           <path d="M 89 98 Q 100 109 111 98 Z" fill={colors.beakLower} />
         </g>
       </svg>
-      {(outfit.beanie || outfit.scarf || outfit.snowflakePin) && <svg
+      {(figureOutfit.beanie || figureOutfit.scarf || figureOutfit.snowflakePin) && <svg
         viewBox="0 0 200 230" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"
         className="peng-accessories" aria-hidden="true"
       >
-        {outfit.scarf && <g className="peng-scarf">
+        {figureOutfit.scarf && <g className="peng-scarf">
           <path d="M57 128 Q100 143 143 128 L140 143 Q100 160 60 143 Z" fill={isPink?'#c85c82':'#5a9bd5'}/>
           <path d="M119 143 L137 143 L133 171 Q132 176 125 174 L117 171 Z" fill={isPink?'#c85c82':'#5a9bd5'}/>
           <path d="M64 135 Q100 148 137 135" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="3"/>
         </g>}
-        {outfit.beanie && <g className="peng-beanie">
+        {figureOutfit.beanie && <g className="peng-beanie">
           <path d="M57 43 Q59 8 100 8 Q141 8 143 43 Q100 32 57 43Z" fill={isPink?'#c85c82':'#5a9bd5'} stroke="#fff" strokeOpacity=".75" strokeWidth="3"/>
           <path d="M57 39 Q100 31 143 39 L143 49 Q100 41 57 49Z" fill={isPink?'#e8a5bb':'#a5d0f0'}/>
           <circle cx="100" cy="7" r="7" fill="#fff2b3"/>
         </g>}
-        {outfit.snowflakePin && <g className="peng-snowflake-pin" stroke="#fff" strokeWidth="3" strokeLinecap="round">
+        {figureOutfit.snowflakePin && <g className="peng-snowflake-pin" stroke="#fff" strokeWidth="3" strokeLinecap="round">
           <path d="M145 147v24 M134 153l22 13 M156 153l-22 13"/>
           <path d="M145 147l-3 4 M145 147l3 4 M145 171l-3-4 M145 171l3-4 M134 153l5 1 M134 153l1 5 M156 153l-5 1 M156 153l-1 5 M134 166l1-5 M134 166l5-1 M156 166l-5-1 M156 166l-1-5"/>
         </g>}

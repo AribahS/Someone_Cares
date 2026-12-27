@@ -25,6 +25,13 @@ function getContext() {
 
 export function toggleSound() {
   soundEnabled = !soundEnabled;
+  if (soundEnabled) {
+    try {
+      getContext();
+    } catch {
+      // Ignore audio failures
+    }
+  }
   return soundEnabled;
 }
 
@@ -127,4 +134,25 @@ export const sfx = {
   },
   click: () => playTone(700, 0.05, 'sine', 0.08, -200),
   sealOpen: playSealBreakSound,
+  brush: () => {
+    if (!soundEnabled) return;
+    try {
+      const ctx = getContext();
+      if (!ctx) return;
+      playNoiseBurst(ctx, 0, 0.22, 'bandpass', 900, 1500, 0.8, 0.11);
+    } catch {
+      // Ignore audio failures
+    }
+  },
+  snowball: () => {
+    if (!soundEnabled) return;
+    try {
+      const ctx = getContext();
+      if (!ctx) return;
+      playTone(210, 0.08, 'sine', 0.11, -120, 0);
+      playNoiseBurst(ctx, 0.02, 0.12, 'bandpass', 1200, 600, 1.1, 0.12);
+    } catch {
+      // Ignore audio failures
+    }
+  },
 };

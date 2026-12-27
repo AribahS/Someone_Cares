@@ -71,7 +71,7 @@ export default function HomeScreen() {
   const { companion } = useCompanion();
   const active = companion || COMPANIONS.sunshine;
 
-  // Feeling stays strictly in React memory â€” NEVER stored anywhere
+  // Feeling stays strictly in React memory — NEVER stored anywhere
   const [feeling, setFeeling] = useState(null);
   const [hug, setHug] = useState(false);
   const [showJar, setShowJar] = useState(false);
@@ -307,7 +307,7 @@ export default function HomeScreen() {
                           <Sparkles size={14} />
                         </span>
                         <div className="pebble-shelf-meta">
-                          <p className="pebble-shelf-note">â€œ{item.text}â€</p>
+                          <p className="pebble-shelf-note">“{item.text}”</p>
                           <span className="pebble-shelf-sender">
                             {new Date(item.created).toLocaleDateString()}
                           </span>
@@ -327,7 +327,7 @@ export default function HomeScreen() {
                     {gratitudePebbles.map((item) => (
                       <li key={item.id} className="pebble-shelf-item">
                         <div className="pebble-shelf-meta">
-                          <p className="pebble-shelf-note">â€œ{item.text}â€</p>
+                          <p className="pebble-shelf-note">“{item.text}”</p>
                           <span className="pebble-shelf-sender">
                             {new Date(item.created).toLocaleDateString()}
                           </span>
@@ -348,9 +348,9 @@ export default function HomeScreen() {
                       <li key={item.hash} className="pebble-shelf-item">
                         <PebbleArt color={item.color} word={item.word} size={74} />
                         <div className="pebble-shelf-meta">
-                          {item.note && <p className="pebble-shelf-note">â€œ{item.note}â€</p>}
+                          {item.note && <p className="pebble-shelf-note">“{item.note}”</p>}
                           <span className="pebble-shelf-sender">
-                            From {item.from} Â· {new Date(item.keptAt || item.created).toLocaleDateString()}
+                            From {item.from} · {new Date(item.keptAt || item.created).toLocaleDateString()}
                           </span>
                         </div>
                         <InlineDelete label="Delete" onDelete={() => { deleteKeptPebble(item.hash); setJarTick((t) => t + 1); }} />

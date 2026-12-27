@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Copy, Heart, Link as LinkIcon, Share2 } from 'lucide-react';
 import AppShell from '../components/AppShell';
@@ -16,7 +16,7 @@ export default function ReplyLetterScreen() {
   const otherName = original?.from || savedNames?.other || '';
   const { companion } = useCompanion();
   const [body, setBody] = useState(() => `Dear ${otherName},\n\n`);
-  const [paper, setPaper] = useState('cream');
+  const [paper, setPaper] = useState(companion?.id === 'moonlight' ? 'blush' : 'white');
   const [envelope, setEnvelope] = useState(() => companion?.id === 'moonlight' ? 'rose' : 'blue');
   const [wax, setWax] = useState('gold');
   const [link, setLink] = useState('');
@@ -57,7 +57,7 @@ export default function ReplyLetterScreen() {
     <details className="reply-customize">
       <summary>Change paper and envelope</summary>
       <div className="letter-style-options">
-        <fieldset><legend>Paper</legend>{[['cream','Warm cream'],['white','Snow white'],['blush','Blush']].map(([value,label])=><button key={value} className="chip" aria-pressed={paper===value} onClick={()=>setPaper(value)}>{label}</button>)}</fieldset>
+        <fieldset><legend>Paper</legend>{[['cream','Cream'],['white','Snow white'],['blush','Blush']].map(([value,label])=><button key={value} className="chip" aria-pressed={paper===value} onClick={()=>setPaper(value)}>{label}</button>)}</fieldset>
         <fieldset><legend>Envelope</legend>{[['rose','Rose'],['blue','Glacier blue'],['cream','Cream']].map(([value,label])=><button key={value} className="chip" aria-pressed={envelope===value} onClick={()=>setEnvelope(value)}>{label}</button>)}</fieldset>
         <fieldset><legend>Wax</legend>{[['gold','Amber gold'],['rose','Rose'],['sky','Sky']].map(([value,label])=><button key={value} className="chip" aria-pressed={wax===value} onClick={()=>setWax(value)}>{label}</button>)}</fieldset>
       </div>
@@ -66,3 +66,5 @@ export default function ReplyLetterScreen() {
     {link ? <div className="reply-link-result"><label htmlFor="reply-link">Your reply link</label><textarea id="reply-link" value={link} readOnly rows={2} onFocus={event=>event.target.select()}/><p>{link.length.toLocaleString()} characters{link.length>2500?' · Some chat apps may cut long links off.':''}</p><div className="reply-actions"><button className="btn-primary" onClick={copyLink}><Copy size={17}/>Copy link</button><button className="btn-secondary" onClick={shareLink}><Share2 size={17}/>Share</button></div>{status&&<p role="status">{status}</p>}<p className="link-note"><Heart size={15}/> This reply travels inside its link.</p><button className="btn-secondary" onClick={()=>navigate('/letters')}>Back to letters</button></div> : <button className="btn-primary reply-create" onClick={createLink} disabled={!body.trim()||words>MAX_LETTER_WORDS}><LinkIcon size={18}/>Create link</button>}
   </section></AppShell>;
 }
+
+

@@ -8,6 +8,7 @@ import ReadLetterScreen from './screens/ReadLetterScreen';
 import WriteLetterScreen from './screens/WriteLetterScreen';
 import ReplyLetterScreen from './screens/ReplyLetterScreen';
 import CalmScreen from './screens/CalmScreen';
+import FullScreenCalm from './components/FullScreenCalm';
 import AboutScreen from './screens/AboutScreen';
 import NamesScreen from './screens/NamesScreen';
 import OpenLetterScreen from './screens/OpenLetterScreen';
@@ -34,6 +35,10 @@ export default function App() {
         <Route path="/names" element={<NamesScreen />} />
         <Route path="/write" element={<WithNames><WriteLetterScreen /></WithNames>} />
         <Route path="/calm" element={<CalmScreen />} />
+        <Route path="/calm/breathe" element={<FullScreenCalm experience="breathe" />} />
+        <Route path="/calm/hug" element={<FullScreenCalm experience="hug" />} />
+        <Route path="/calm/globe" element={<FullScreenCalm experience="globe" />} />
+        <Route path="/calm/play" element={<FullScreenCalm experience="play" />} />
         <Route path="/letter/:letterId" element={<Navigate to="/letters" replace />} />
         <Route path="/manage/:letterId" element={<Navigate to="/letters" replace />} />
         <Route path="/about" element={<AboutScreen />} />
